@@ -557,3 +557,41 @@ fn void viewport_memory_is_per_viewport() @test
 	});
 	assert(h.ctx.memory().focus_id == id::new("root focus"), "the root's focus is back");
 }
+
+<*
+ C3: a viewport's pointer events stay readable through `Context.input_for` after the pass's frame allocator is freed
+ (egui_dock's native windows read the last pass of another viewport). Regression: they pointed into the freed tmem.
+*>
+fn void input_for_pointer_events_outlive_the_pass() @test
+{
+	Harness h;
+	h.init();
+	defer h.free();
+	h.ctx.set_embed_viewports(false);
+	RootUi r = { .deferred = true };
+	FullOutput out;
+	@pool() { out = h.root(&root_ui, &r); };
+	@pool()
+	{
+		out = h.root(&root_ui, &r);
+		h.child_raw.events.push(event::pointer_moved({ 20, 20 }));
+		h.child_raw.events.push(event::pointer_button({ 20, 20 }, PRIMARY, true, {}));
+		h.child_raw.events.push(event::pointer_button({ 20, 20 }, PRIMARY, false, {}));
+		h.run_viewport(&out, CHILD);
+		h.child_raw.events.clear();
+	};
+	// Reuse (and scribble over) the temporary memory the child's pass used.
+	@pool()
+	{
+		char[] junk = mem::talloc_array(char, 1 << 16);
+		junk[..] = 0xAB;
+	};
+	@pool()
+	{
+		out = h.root(&root_ui, &r);
+		PointerState* p = &h.ctx.input_for(CHILD).pointer;
+		assert(p.pointer_events.entries == p.kept_events.entries, "the events are the owned copy");
+		assert(p.any_pressed() && p.any_released(), "the child's press and release are still there");
+		assert(!h.ctx.input().pointer.any_released(), "the root's own input is its own");
+	};
+}

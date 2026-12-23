@@ -66,6 +66,11 @@ struct Sim
 	bool has_capture;
 	ViewportId capture;
 	FullOutput last;
+	<*
+	 Run each native window's pass in its own scratch pool, freed (and scribbled over) right after it, as an
+	 integration that passes a per-pass `tmem` does.
+	*>
+	bool scratch_native_passes;
 }
 
 fn void Sim.init(&self, DockState{int} dock, bool leave = true)
@@ -129,7 +134,19 @@ fn void sim_renderer(Context* ctx, ImmediateViewport* viewport, void* user)
 	n.raw.time = s.time;
 	n.raw.viewport.has_inner_rect = true;
 	n.raw.viewport.inner_rect = n.rect;
-	ctx.run_ui(&n.raw, viewport.viewport_ui_cb, viewport.user);
+	if (s.scratch_native_passes)
+	{
+		@pool() { ctx.run_ui(&n.raw, viewport.viewport_ui_cb, viewport.user); };
+		@pool()
+		{
+			char[] junk = mem::talloc_array(char, 1 << 16);
+			junk[..] = 0xAB;
+		};
+	}
+	else
+	{
+		ctx.run_ui(&n.raw, viewport.viewport_ui_cb, viewport.user);
+	}
 	n.raw.clear_events(mem);
 	n.passes++;
 }
@@ -545,5 +562,33 @@ fn void without_the_option_nothing_changes() @test
 		defer l.free();
 		assert(!l.window_of(2).is_native() && l.renderer_calls == 0);
 		assert(near(l.window_of(2).rect().min, { 300, 100 }), "%s", l.window_of(2).rect());
+	};
+}
+
+<*
+ C3 regression: a native window's pass may use a scratch allocator that only lives for that pass. The next root
+ pass reads that window's input (`DockArea.pointer_source` through `Context.input_for`), so its pointer events must
+ be the Context's own copy, not a view into the freed scratch memory.
+*>
+fn void native_window_pass_with_a_scratch_allocator() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.init(dock_with_window(&at));
+		defer s.free();
+		s.scratch_native_passes = true;
+		egui_dock::WindowState* ws = s.window_of(2);
+		ViewportId id = ws.viewport_id()!!;
+		assert(ws.is_native());
+
+		Pos2 from = s.tab_bar(2);
+		s.drag_to(from, from + (Vec2){ 50, 40 });
+		PointerState* p = &s.ctx.input_for(id).pointer;
+		assert(p.pointer_events.entries == p.kept_events.entries, "the native window's events are an owned copy");
+		assert(near(s.window_of(2).desktop_rect()!!.min, OUTSIDE.min + (Vec2){ 50, 40 }), "moved");
+		s.drop();
+		assert(s.window_of(2).is_native() && !s.window_of(2).dragged(), "the release from the native pass was seen");
 	};
 }
