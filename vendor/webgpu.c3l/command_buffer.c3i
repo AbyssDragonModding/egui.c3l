@@ -1,0 +1,15 @@
+module webgpu;
+
+typedef CommandBuffer = void*;
+
+fn void CommandBuffer.setLabel(CommandBuffer buffer, ZString label) @cname("wgpuCommandBufferSetLabel");
+
+fn void CommandBuffer.reference(CommandBuffer buffer) @cname("wgpuCommandBufferReference");
+
+fn void CommandBuffer.release(CommandBuffer buffer) @cname("wgpuCommandBufferRelease");
+
+
+struct CommandBufferDescriptor {
+    ChainedStruct* next;
+    ZString label;
+}

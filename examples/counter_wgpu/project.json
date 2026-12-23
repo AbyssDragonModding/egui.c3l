@@ -1,0 +1,23 @@
+{
+  // counter_wgpu: a minimal eframe counter app rendered with WebGPU (egui_wgpu, wgpu-native) on the native window.
+  //   c3c build   (from this folder), then build/counter_wgpu
+  //   c3c run     (build and run)
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  // egui.c3l is the folder above examples/; the vendor libraries are fetched into egui.c3l/vendor
+  // (see the README). vendor/ is searched first.
+  "dependency-search-paths": [ "../../vendor", "../../.." ],
+  "dependencies": [ "egui", "webgpu" ],
+  "features": [ "EGUI_WGPU" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "counter_wgpu": {
+      "type": "executable"
+    }
+  },
+  "cpu": "generic",
+  "opt": "O1"
+}

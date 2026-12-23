@@ -1,0 +1,23 @@
+{
+  // counter_glow_glfw: a minimal eframe counter app rendered with OpenGL (egui_glow) on a GLFW window (egui_glfw).
+  //   c3c build   (from this folder), then build/counter_glow_glfw
+  //   c3c run     (build and run)
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  // egui.c3l is the folder above examples/; the vendor libraries are fetched into egui.c3l/vendor
+  // (see the README). vendor/ is searched first.
+  "dependency-search-paths": [ "../../vendor", "../../.." ],
+  "dependencies": [ "egui", "glfw", "opengl" ],
+  "features": [ "EGUI_GLOW", "EGUI_GLFW" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "counter_glow_glfw": {
+      "type": "executable"
+    }
+  },
+  "cpu": "generic",
+  "opt": "O1"
+}

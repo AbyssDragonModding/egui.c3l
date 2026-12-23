@@ -1,0 +1,16 @@
+# c3c build output
+/out/
+/obj/
+/llvm/
+/build/
+examples/*/build/
+examples/*/dist/
+
+# Debug symbols and binaries anywhere else
+*.pdb
+*.exe
+*.ilk
+
+# Test and tool by-products
+*.log
+grow_report.txt

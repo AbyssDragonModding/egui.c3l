@@ -1,0 +1,38 @@
+
+module sdl3;
+
+// Constants
+const TOUCH_MOUSEID = (SdlMouseID)-1;
+const MOUSE_TOUCHID = (SdlTouchID)-1;
+
+
+// Type
+typedef SdlFingerID = ulong;
+typedef SdlTouchID = ulong;
+
+
+// Struct
+struct SdlFinger
+{
+	SdlFingerID id;    /**< the finger ID */
+	float x;        /**< the x-axis location of the touch event, normalized (0...1) */
+	float y;        /**< the y-axis location of the touch event, normalized (0...1) */
+	float pressure; /**< the quantity of pressure applied, normalized (0...1) */
+}
+
+
+// Enums
+constdef SdlTouchDeviceType : CInt
+{
+	INVALID = -1,
+	DIRECT,             /**< touch screen with window-relative coordinates */
+	INDIRECT_ABSOLUTE,  /**< trackpad with absolute device coordinates */
+	INDIRECT_RELATIVE,  /**< trackpad with screen cursor-relative coordinates */
+}
+
+
+// Functions
+extern fn char* getTouchDeviceName(SdlTouchID touchID) @cname("SDL_GetTouchDeviceName");
+extern fn SdlTouchID* getTouchDevices(int* count) @cname("SDL_GetTouchDevices");
+extern fn SdlTouchDeviceType getTouchDeviceType(SdlTouchID touchID) @cname("SDL_GetTouchDeviceType");
+extern fn SdlFinger** getTouchFingers(SdlTouchID touchID, int* count) @cname("SDL_GetTouchFingers");

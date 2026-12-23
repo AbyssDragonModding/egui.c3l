@@ -1,0 +1,25 @@
+{
+  // counter_vulkan: a minimal eframe counter app rendered with Vulkan (egui_vulkan) on the native window (egui_win32 / egui_x11 / egui_cocoa).
+  //   c3c build   (from this folder), then build/counter_vulkan
+  //   c3c run     (build and run)
+  // Needs VULKAN_SDK set (the Vulkan loader is found in ${VULKAN_SDK}/Lib).
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  // egui.c3l is the folder above examples/; the vendor libraries are fetched into egui.c3l/vendor
+  // (see the README). vendor/ is searched first.
+  "dependency-search-paths": [ "../../vendor", "../../.." ],
+  "dependencies": [ "egui", "vulkan" ],
+  "features": [ "EGUI_VULKAN" ],
+  "linker-search-paths": [ "${VULKAN_SDK}/Lib" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "counter_vulkan": {
+      "type": "executable"
+    }
+  },
+  "cpu": "generic",
+  "opt": "O1"
+}

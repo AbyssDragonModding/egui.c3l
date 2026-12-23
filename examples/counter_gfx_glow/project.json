@@ -1,0 +1,23 @@
+{
+  // counter_gfx_glow: a minimal eframe counter app rendered with OpenGL (egui_glow) on a std::gfx window (egui_gfx).
+  //   c3c build   (from this folder), then build/counter_gfx_glow
+  //   c3c run     (build and run)
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  // egui.c3l is the folder above examples/; the vendor libraries are fetched into egui.c3l/vendor
+  // (see the README). vendor/ is searched first. std::gfx ships with the compiler: no vendor library for it.
+  "dependency-search-paths": [ "../../vendor", "../../.." ],
+  "dependencies": [ "egui", "opengl" ],
+  "features": [ "EGUI_GLOW", "EGUI_GFX" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "counter_gfx_glow": {
+      "type": "executable"
+    }
+  },
+  "cpu": "generic",
+  "opt": "O1"
+}

@@ -1,0 +1,15 @@
+module webgpu;
+
+typedef RenderBundle = void*;
+
+fn void RenderBundle.setLabel(RenderBundle bundle, ZString label) @cname("wgpuRenderBundleSetLabel");
+
+fn void RenderBundle.reference(RenderBundle bundle) @cname("wgpuRenderBundleReference");
+
+fn void RenderBundle.release(RenderBundle bundle) @cname("wgpuRenderBundleRelease");
+
+
+struct RenderBundleDescriptor {
+    ChainedStruct* next;
+    ZString label;
+}

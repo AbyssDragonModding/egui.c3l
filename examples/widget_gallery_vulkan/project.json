@@ -1,0 +1,29 @@
+{
+  // widget_gallery_vulkan: every egui widget and container of the port in one eframe app (to look for bugs), in
+  // eframe's egui-drawn window frame, rendered with Vulkan (egui_vulkan) on the native window (egui_win32 / egui_x11 /
+  // egui_cocoa). The UI lives in src/demo*.c3 (module widget_gallery_demo: the pages, the themes, the egui_dock and
+  // egui_graph pages), which tests/egui_widget_gallery_stress_test.c3 also runs headless. The two themes are read from
+  // themes/*.css at run time (next to the exe, in this folder or in the working directory; else an embedded copy).
+  //   c3c build   (from this folder), then build/widget_gallery_vulkan
+  //   c3c run     (build and run)
+  // Needs VULKAN_SDK set (the Vulkan loader is found in ${VULKAN_SDK}/Lib).
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  // egui.c3l is the folder above examples/; the vendor libraries are fetched into egui.c3l/vendor
+  // (see the README). vendor/ is searched first.
+  "dependency-search-paths": [ "../../vendor", "../../.." ],
+  "dependencies": [ "egui", "vulkan" ],
+  "features": [ "EGUI_VULKAN" ],
+  "linker-search-paths": [ "${VULKAN_SDK}/Lib" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "widget_gallery_vulkan": {
+      "type": "executable"
+    }
+  },
+  "cpu": "generic",
+  "opt": "O1"
+}

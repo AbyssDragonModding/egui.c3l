@@ -1,0 +1,242 @@
+/*
+ Midnight: a dark theme for the widget gallery (the egui.c3l styling framework).
+ Deep navy surfaces, a cyan accent and a violet second accent, glowing hovers and rounded controls.
+
+ Edit this file while the gallery runs: it reloads itself when the file changes (or press "Reload from file").
+ Every widget kind of the framework has a rule here (see the README's "Styling framework" table).
+*/
+@theme "Midnight";
+@base dark;
+
+$bg: #0b1020;
+$surface: #111833;
+$raised: #18213f;
+$raised2: #212c52;
+$line: #2a3766;
+$text: #dbe4ff;
+$muted: #8592c2;
+$accent: #22d3ee;
+$accent2: #a78bfa;
+$hot: #f472b6;
+
+@visuals {
+	panel-fill: #0b1020;
+	window-fill: #111833;
+	window-stroke: 1 #2a3766;
+	window-radius: 12;
+	menu-radius: 10;
+	extreme-bg: #070b17;
+	faint-bg: #10172e;
+	code-bg: #0a0f1f;
+	hyperlink-color: #22d3ee;
+	selection-bg: #3b2f7a;
+	selection-stroke: 1.5 #a78bfa;
+	warn-color: #fbbf24;
+	error-color: #fb7185;
+	striped: true;
+	noninteractive-bg-fill: #111833;
+	noninteractive-weak-bg-fill: #111833;
+	noninteractive-bg-stroke: 1 #222c55;
+	noninteractive-fg-stroke: 1 #c3ccef;
+	inactive-bg-fill: #18213f;
+	inactive-weak-bg-fill: #18213f;
+	inactive-bg-stroke: 1 #2a3766;
+	inactive-fg-stroke: 1 #dbe4ff;
+	hovered-bg-fill: #243063;
+	hovered-weak-bg-fill: #243063;
+	hovered-bg-stroke: 1 #22d3ee;
+	hovered-fg-stroke: 1.5 #ffffff;
+	active-bg-fill: #2d3b7a;
+	active-weak-bg-fill: #2d3b7a;
+	active-bg-stroke: 1 #a78bfa;
+	active-fg-stroke: 2 #ffffff;
+	open-bg-fill: #1d2750;
+	open-weak-bg-fill: #1d2750;
+	open-bg-stroke: 1 #a78bfa;
+	open-fg-stroke: 1 #ffffff;
+	noninteractive-radius: 8;
+	inactive-radius: 8;
+	hovered-radius: 8;
+	active-radius: 8;
+	open-radius: 8;
+}
+
+/* ---- Text ---- */
+label { color: $text; }
+.page-title label { font-size: 24; font-weight: bold; color: $accent; letter-spacing: 1; }
+.gallery-title label { font-size: 18; font-weight: bold; color: $accent2; }
+.hint label { color: $muted; font-size: 12; }
+.theme-error label { color: #fb7185; font-family: monospace; font-size: 12; }
+.theme-source label { color: $muted; font-family: monospace; font-size: 11; }
+hyperlink { color: $accent; cursor: pointer; }
+hyperlink:hover { color: #67e8f9; }
+
+/* ---- Buttons ---- */
+button {
+	background: linear-gradient(180deg, #212c52, #18213f);
+	color: $text;
+	border: 1 $line;
+	border-radius: 8;
+	padding: 4 12;
+	transition: 140ms ease-out;
+	cursor: pointer;
+}
+button:hover {
+	background: linear-gradient(180deg, #2b3a70, #212c52);
+	border-color: $accent;
+	color: #ffffff;
+	box-shadow: 0 0 12 0 rgba(34, 211, 238, 0.35);
+}
+button:active { background: linear-gradient(180deg, #151c38, #212c52); box-shadow: inset 0 2 4 0 rgba(0, 0, 0, 0.6); border-color: $accent2; }
+button:focus { outline: 2 rgba(34, 211, 238, 0.55); outline-offset: 1; }
+button:selected { background: linear-gradient(90deg, #5b3fd1, #0e7490); color: #ffffff; border-color: $accent; }
+button:disabled { background: #141b34; color: #4d5880; border-color: #1c2547; box-shadow: none; }
+button.primary { background: linear-gradient(90deg, $accent2, $accent); color: #0b1020; border: 0 transparent; font-weight: bold; }
+button.primary:hover { box-shadow: 0 4 16 0 rgba(34, 211, 238, 0.5); }
+button.danger, .danger button { background: linear-gradient(180deg, #e11d48, #9f1239); color: #ffffff; border: 1 #fda4af; }
+
+image_button { padding: 4; border-radius: 10; background: #18213f; }
+image_button:hover { background: #243063; box-shadow: 0 0 14 0 rgba(167, 139, 250, 0.45); border-color: $accent2; }
+image_button:active { background: #2d3b7a; }
+
+selectable { background: transparent; border: 0 transparent; border-radius: 6; padding: 2 8; box-shadow: none; transition: 120ms ease-out; }
+selectable:hover { background: #1c2650; color: #ffffff; box-shadow: none; }
+selectable:selected { background: linear-gradient(90deg, #4c35b8, #155e75); color: #ffffff; }
+selectable:selected:hover { background: linear-gradient(90deg, #5b3fd1, #0e7490); }
+selectable:disabled { color: #4d5880; }
+
+/* ---- Toggles ---- */
+checkbox { accent-color: $accent; background: #0d1328; border: 1 $line; border-radius: 4; transition: 120ms ease-out; }
+checkbox:hover { border-color: $accent; background: #151d3c; }
+checkbox:selected { background: #0e3a4a; border-color: $accent; }
+checkbox:disabled { accent-color: #4d5880; border-color: #1c2547; }
+radio { accent-color: $accent2; background: #0d1328; border: 1 $line; transition: 120ms ease-out; }
+radio:hover { border-color: $accent2; }
+radio:selected { background: #2a1f5c; border-color: $accent2; }
+radio:disabled { accent-color: #4d5880; }
+toggle { background: #1b2448; accent-color: #c3ccef; border: 1 $line; transition: 200ms ease-in-out; }
+toggle:hover { border-color: $accent; }
+toggle:selected { background: linear-gradient(90deg, $accent2, $accent); accent-color: #ffffff; border-color: $accent; }
+toggle:disabled { opacity: 0.5; }
+
+/* ---- Values ---- */
+slider { accent-color: $accent; background: #1b2448; transition: 120ms ease-out; }
+slider:hover { accent-color: #67e8f9; }
+slider:active { accent-color: #ffffff; }
+slider:disabled { accent-color: #4d5880; }
+range_slider { accent-color: $accent2; background: #1b2448; }
+range_slider:hover { accent-color: #c4b5fd; }
+drag_value { background: #0d1328; border: 1 $line; border-radius: 6; color: $accent; transition: 120ms ease-out; }
+drag_value:hover { border-color: $accent; background: #131a36; }
+drag_value:active { border-color: $accent2; background: #1a2246; }
+drag_value:focus { outline: 2 rgba(34, 211, 238, 0.5); }
+progress_bar { accent-color: $accent2; background: #232d5a; border-radius: 6; }
+spinner { color: $accent; stroke-width: 3; }
+
+/* ---- Text input ---- */
+text_edit { background: #070b17; border: 1 $line; border-radius: 8; color: $text; padding: 4 6; transition: 150ms ease; }
+text_edit:hover { border-color: #3b4a85; }
+text_edit:focus { border-color: $accent; outline: 2 rgba(34, 211, 238, 0.35); outline-offset: 1; }
+text_edit:disabled { background: #0d1328; color: #4d5880; }
+
+/* ---- Selection ---- */
+combo_box { background: linear-gradient(180deg, #212c52, #18213f); border: 1 $line; border-radius: 8; color: $text; transition: 140ms ease-out; }
+combo_box:hover { border-color: $accent; box-shadow: 0 0 10 0 rgba(34, 211, 238, 0.3); }
+combo_box:open { border-color: $accent2; background: #1d2750; }
+collapsing { color: $accent2; border-radius: 6; transition: 120ms ease-out; }
+collapsing:hover { background: #18213f; color: #c4b5fd; }
+collapsing:open { color: $accent; }
+color_button { border: 1 #3b4a85; border-radius: 6; }
+color_button:hover { border: 2 $accent; }
+color_button:open { border: 2 $accent2; }
+date_picker { background: linear-gradient(180deg, #2a1f5c, #1d2750); border: 1 $accent2; color: #e9e4ff; border-radius: 8; }
+date_picker:hover { background: linear-gradient(180deg, #3b2f7a, #2a1f5c); box-shadow: 0 0 12 0 rgba(167, 139, 250, 0.4); }
+
+/* ---- Images ---- */
+image { border: 1 #2a3766; border-radius: 8; }
+image:hover { border: 1 $accent; }
+
+/* ---- Containers ---- */
+window {
+	background: radial-gradient(at 15% 0%, #1d2858, #0f1530);
+	border: 1 #2f3d74;
+	border-radius: 12;
+	box-shadow: 0 14 34 0 rgba(0, 0, 0, 0.65), 0 0 0 1 rgba(34, 211, 238, 0.12);
+}
+window_title { background: linear-gradient(90deg, #1b2450, #261d55); color: #ffffff; border-bottom: 1 #3b4a85; font-weight: bold; }
+window_title:hover { background: linear-gradient(90deg, #212c60, #2f2468); }
+window_title:active { border-bottom: 1 $accent; }
+window_button { color: $muted; border-radius: 6; }
+window_button:hover { color: #ffffff; background: #2d3b7a; }
+window_button.close:hover { background: #be123c; color: #ffffff; }
+window_button:open { color: $accent; }
+resize_grip { color: #3b4a85; stroke-width: 1.5; }
+resize_grip:hover { color: $accent; }
+resize_grip:active { color: $accent2; }
+panel { background: #0d1328; border: 1 #1c2547; }
+central_panel { background: #0b1020; }
+menu { background: #121a36; border: 1 #2f3d74; border-radius: 10; box-shadow: 0 10 24 0 rgba(0, 0, 0, 0.6); }
+menu_bar { background: linear-gradient(180deg, #151d3c, #10172e); border-bottom: 1 #222c55; }
+menu_item { color: $text; border-radius: 6; }
+menu_item:hover { background: linear-gradient(90deg, #2a1f5c, #123a4c); color: #ffffff; }
+menu_item:open { background: #1d2750; color: $accent; }
+popup { background: #121a36; border: 1 #3b4a85; border-radius: 10; box-shadow: 0 8 20 0 rgba(0, 0, 0, 0.55); }
+tooltip { background: #1d2750; border: 1 $accent2; border-radius: 8; color: #f1edff; box-shadow: 0 4 14 0 rgba(0, 0, 0, 0.5); }
+modal { background: linear-gradient(180deg, #18213f, #111833); border: 1 $accent2; border-radius: 14; box-shadow: 0 20 50 0 rgba(0, 0, 0, 0.7); }
+modal_backdrop { background: radial-gradient(rgba(25, 20, 70, 0.55), rgba(2, 4, 12, 0.85)); }
+separator { border-top-color: #222c55; border-top-width: 1; }
+scroll_bar { accent-color: #3b4a85; background: rgba(255, 255, 255, 0.03); }
+scroll_bar:hover { accent-color: $accent; }
+scroll_bar:active { accent-color: $accent2; }
+
+/* ---- egui_plot ---- */
+plot { background: #070b17; border: 1 #222c55; border-radius: 8; }
+plot_grid { color: #3b4a85; }
+plot_axis { color: $muted; font-size: 11; }
+
+/* ---- egui_extras tables ---- */
+table_header { background: linear-gradient(180deg, #212c52, #18213f); color: $accent; }
+table_row { background: transparent; color: $text; }
+table_row.striped { background: #10172e; }
+table_row:hover { background: #1c2650; color: #ffffff; }
+table_row:selected { background: #3b2f7a; color: #ffffff; }
+
+/* ---- egui_dock ---- */
+dock_tab_bar { background: linear-gradient(to bottom, #10172e, #0d1328); border-bottom: 1 #2f3d74; }
+dock_tab {
+	background: #121a36;
+	color: $muted;
+	border-color: #121a36;
+	border-radius: 9 9 0 0;
+	padding: 5 14;
+	margin-left: 1;
+	margin-right: 1;
+	transition: 120ms ease-out;
+}
+dock_tab:hover { background: #1c2650; color: $text; border-color: #2f3d74; }
+dock_tab:focus { background: #1c2650; color: $text; }
+dock_tab:selected { background: #18213f; color: $accent; border-color: #2f3d74; font-weight: bold; }
+dock_tab:selected:focus { background: linear-gradient(to bottom, #233070, #18213f); color: #ffffff; border-color: $accent; }
+dock_tab_body { background: #111833; border: 1 #2f3d74; padding: 6; }
+dock_separator { background: #1c2547; width: 2; }
+dock_separator:hover { background: $accent; }
+dock_separator:active { background: $accent2; }
+dock_overlay { background: rgba(34, 211, 238, 0.18); color: #a5f3fc; border: 1 $accent; outline-width: 2; }
+dock_overlay:hover { background: rgba(167, 139, 250, 0.22); border: 1 $accent2; border-radius: 8; }
+dock_button { color: $muted; }
+dock_button:hover { color: #ffffff; background: #2d3b7a; }
+dock_button.close:hover { color: #ffffff; background: #be123c; }
+dock_button.add:hover { color: $accent; background: #1c2650; }
+dock_button.close_all:disabled { color: #3b4a85; }
+
+/* ---- egui_graph nodes (classes set by the gallery's Node graph page) ---- */
+frame.graph-node { background: #121a36; border: 1 #2f3d74; border-radius: 10; }
+frame.graph-node:hover { border: 1 #3b4a85; }
+frame.graph-node:selected { border: 2 $accent; }
+frame.node-header { background: linear-gradient(90deg, #26305a, #313c6e); border-radius: 9 9 0 0; }
+frame.k-source { background: linear-gradient(90deg, #0e7490, #22d3ee); }
+frame.k-math { background: linear-gradient(90deg, #5b21b6, #a78bfa); }
+frame.k-color { background: linear-gradient(90deg, #be185d, #f472b6); }
+frame.k-output { background: linear-gradient(90deg, #047857, #34d399); }
+frame.k-note { background: linear-gradient(90deg, #374151, #6b7280); }
+.node-header label { font-size: 13; font-weight: bold; color: #ffffff; }

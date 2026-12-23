@@ -1,0 +1,31 @@
+{
+  // multiple_viewports: egui's examples/multiple_viewports. A root window with three checkboxes opens an
+  // immediate and a deferred child viewport, each a real OS window (eframe's multi-viewport runner); "Embed all
+  // viewports" shows them as egui Windows inside the root window instead.
+  // All renderers and window backends are compiled in; pick one at run time:
+  //   c3c build                                      (from this folder), then build/multiple_viewports
+  //   c3c run                                        (Vulkan on the native window)
+  //   c3c run -- --renderer wgpu                     (or: --renderer glow --backend glfw|sdl3,
+  //                                                       --renderer vulkan --backend glfw|sdl3)
+  //   c3c run -- --immediate --deferred --frames 300 (open both children, exit after 300 root frames)
+  //   c3c run -- --debug                             (log the creation/destruction of child windows)
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  // egui.c3l is the folder above examples/; the vendor libraries are fetched into
+  // egui.c3l/vendor (`c3c vendor-fetch vulkan webgpu glfw sdl3 opengl` there). vendor/ is searched first.
+  "dependency-search-paths": [ "../../vendor", "../../.." ],
+  "dependencies": [ "egui", "vulkan", "webgpu", "glfw", "sdl3", "opengl" ],
+  "features": [ "EGUI_VULKAN", "EGUI_WGPU", "EGUI_GLOW", "EGUI_GLFW", "EGUI_SDL3" ],
+  "linker-search-paths": [ "${VULKAN_SDK}/Lib" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "multiple_viewports": {
+      "type": "executable"
+    }
+  },
+  "cpu": "generic",
+  "opt": "O1"
+}
