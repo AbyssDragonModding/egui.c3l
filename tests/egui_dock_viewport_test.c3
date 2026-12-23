@@ -6,6 +6,12 @@
  the viewport under it gets the events, in its own points, and the one that got the button press keeps them until
  the release (mouse capture).
 
+ The second half tests `DockArea.native_windows_placed_by_system` (Wayland) with a variant of the simulated desktop
+ (`Sim.init(.., placed_by_system: true, report_positions: false)`): the OS windows don't report where they are, ignore
+ `OuterPosition` / `InnerSize`, and act on `StartDrag` / `BeginResize` like a compositor: they follow the pointer
+ themselves, the app gets no pointer events meanwhile, and the release is then reported to the viewport that had the
+ press (as an integration must).
+
    c3c compile-test 'src/emath/**' 'src/ecolor/**' 'src/epaint/**' 'src/accesskit/**' 'src/egui/**' 'src/egui_dock/**' tests/egui_dock_viewport_test.c3
 *>
 module egui_dock_viewport_test;
@@ -44,7 +50,16 @@ struct NativeSim
 	ViewportBuilder builder;
 	int position_commands;
 	int size_commands;
+	<* `StartDrag` / `BeginResize` commands received, and the direction of the last `BeginResize`. *>
+	int start_drags;
+	int begin_resizes;
+	ResizeDirection last_resize;
+	<* Report a close request (`ViewportEvent.CLOSE`) in its next pass. *>
+	bool close_next;
 }
+
+<* The viewport events of a close request. *>
+ViewportEvent[1] close_events = { CLOSE };
 
 struct Sim
 {
@@ -71,24 +86,38 @@ struct Sim
 	 integration that passes a per-pass `tmem` does.
 	*>
 	bool scratch_native_passes;
+	<* Show with `DockArea.native_windows_placed_by_system(..)`; the OS windows ignore `OuterPosition` / `InnerSize`. *>
+	bool placed_by_system;
+	<* The viewports report where they are (`ViewportInfo.inner_rect`). *>
+	bool report_positions;
+	<* A move or resize run by the window system (`StartDrag` / `BeginResize`): it holds the pointer. *>
+	bool has_os_grab;
+	ViewportId os_grab;
+	bool os_resize;
+	ResizeDirection os_direction;
 }
 
-fn void Sim.init(&self, DockState{int} dock, bool leave = true)
+fn void Sim.init(&self, DockState{int} dock, bool leave = true, bool placed_by_system = false, bool report_positions = true)
 {
 	*self = {};
+	self.placed_by_system = placed_by_system;
+	self.report_positions = report_positions;
 	self.ctx.init();
 	self.ctx.set_embed_viewports(false);
 	self.ctx.set_immediate_viewport_renderer(&sim_renderer, self);
 	self.raw.init(mem);
 	self.raw.screen_rect = rect::from_min_size({ 0, 0 }, ROOT_DESKTOP.size());
 	self.raw.pixels_per_point = 1.0f;
-	self.raw.viewport.has_inner_rect = true;
+	self.raw.viewport.has_inner_rect = report_positions;
 	self.raw.viewport.inner_rect = ROOT_DESKTOP;
 	self.dock = dock;
 	self.leave = leave;
 	self.drag_docks = true;
 	for (int i = 0; i < 3; i++) self.frame();
 }
+
+<* A desktop like Wayland's: positions are not reported and the system moves and resizes the native windows. *>
+fn void Sim.wayland(&self, DockState{int} dock) => self.init(dock, placed_by_system: true, report_positions: false);
 
 fn void Sim.free(&self)
 {
@@ -132,8 +161,10 @@ fn void sim_renderer(Context* ctx, ImmediateViewport* viewport, void* user)
 	n.raw.screen_rect = rect::from_min_size({ 0, 0 }, n.rect.size());
 	n.raw.pixels_per_point = 1.0f;
 	n.raw.time = s.time;
-	n.raw.viewport.has_inner_rect = true;
+	n.raw.viewport.has_inner_rect = s.report_positions;
 	n.raw.viewport.inner_rect = n.rect;
+	n.raw.viewport.events = n.close_next ? close_events[..] : (ViewportEvent[]){};
+	n.close_next = false;
 	if (s.scratch_native_passes)
 	{
 		@pool() { ctx.run_ui(&n.raw, viewport.viewport_ui_cb, viewport.user); };
@@ -157,6 +188,7 @@ fn void sim_frame(Context* ctx, void* user)
 	dock_area::new{int}(&s.dock)
 		.windows_leave_bounds(s.leave)
 		.window_drag_docks(s.drag_docks)
+		.native_windows_placed_by_system(s.placed_by_system)
 		.show(ctx, &s.viewer);
 }
 
@@ -184,11 +216,29 @@ fn FullOutput Sim.frame(&self)
 				switch (cmd.kind)
 				{
 					case OUTER_POSITION:
-						n.rect = rect::from_min_size(cmd.pos, n.rect.size());
+						if (!self.placed_by_system) n.rect = rect::from_min_size(cmd.pos, n.rect.size());
 						n.position_commands++;
 					case INNER_SIZE:
-						n.rect.max = n.rect.min + cmd.size;
+						if (!self.placed_by_system) n.rect.max = n.rect.min + cmd.size;
 						n.size_commands++;
+					case START_DRAG:
+						n.start_drags++;
+						if (self.placed_by_system && self.has_capture)
+						{
+							self.has_os_grab = true;
+							self.os_grab = id;
+							self.os_resize = false;
+						}
+					case BEGIN_RESIZE:
+						n.begin_resizes++;
+						n.last_resize = cmd.resize_direction;
+						if (self.placed_by_system && self.has_capture)
+						{
+							self.has_os_grab = true;
+							self.os_grab = id;
+							self.os_resize = true;
+							self.os_direction = cmd.resize_direction;
+						}
 					default:
 						break;
 				}
@@ -230,6 +280,30 @@ fn Pos2 Sim.local(&self, ViewportId id, Pos2 p)
 
 fn void Sim.move(&self, Pos2 p)
 {
+	if (self.has_os_grab)
+	{
+		// The window system moves or resizes the window; the app sees nothing.
+		Vec2 d = p - self.pointer;
+		self.pointer = p;
+		NativeSim* n = self.native(self.os_grab);
+		if (!self.os_resize)
+		{
+			n.rect = n.rect.translate(d);
+			return;
+		}
+		switch (self.os_direction)
+		{
+			case EAST: n.rect.max.x += d.x;
+			case WEST: n.rect.min.x += d.x;
+			case NORTH: n.rect.min.y += d.y;
+			case SOUTH: n.rect.max.y += d.y;
+			case NORTH_EAST: n.rect.min.y += d.y; n.rect.max.x += d.x;
+			case NORTH_WEST: n.rect.min += d;
+			case SOUTH_EAST: n.rect.max += d;
+			case SOUTH_WEST: n.rect.max.y += d.y; n.rect.min.x += d.x;
+		}
+		return;
+	}
 	self.pointer = p;
 	ViewportId target = self.has_capture ? self.capture : self.viewport_at(p);
 	if (target != self.hovered) self.raw_of(self.hovered).events.push(event::pointer_gone());
@@ -246,6 +320,8 @@ fn void Sim.press(&self)
 
 fn void Sim.release(&self)
 {
+	// The window system swallows the release of its move / resize: the integration reports it to the press's viewport.
+	self.has_os_grab = false;
 	self.raw_of(self.capture).events.push(event::pointer_button(self.local(self.capture, self.pointer), PRIMARY, false, {}));
 	self.has_capture = false;
 }
@@ -590,5 +666,265 @@ fn void native_window_pass_with_a_scratch_allocator() @test
 		assert(near(s.window_of(2).desktop_rect()!!.min, OUTSIDE.min + (Vec2){ 50, 40 }), "moved");
 		s.drop();
 		assert(s.window_of(2).is_native() && !s.window_of(2).dragged(), "the release from the native pass was seen");
+	};
+}
+
+// ----------------------------------------------------------------------------
+// `native_windows_placed_by_system` (Wayland)
+
+<* The root viewport's content in its own points (the dock's default `window_bounds`). *>
+const Rect ROOT_LOCAL = { { 0, 0 }, { 800, 600 } };
+
+fn bool inside(Rect r, Rect bounds) => r.min.x >= bounds.min.x - 0.5f && r.min.y >= bounds.min.y - 0.5f
+	&& r.max.x <= bounds.max.x + 0.5f && r.max.y <= bounds.max.y + 0.5f;
+
+fn void placed_by_system_background_drag_sends_start_drag() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.wayland(dock_with_window(&at));
+		defer s.free();
+		egui_dock::WindowState* ws = s.window_of(2);
+		assert(ws.is_native(), "loaded native");
+		ViewportId id = ws.viewport_id()!!;
+		NativeSim* n = s.native(id);
+		assert(n && n.alive && near(n.rect.min, OUTSIDE.min) && near(n.rect.size(), OUTSIDE.size()), "created at the hint");
+
+		// Dragging its tab bar over the main dock: the system moves it.
+		s.drag_to(s.tab_bar(2), s.main_leaf_center(0));
+		assert(n.start_drags == 1, "StartDrag sent once: %d", n.start_drags);
+		assert(n.position_commands == 0 && n.size_commands == 0, "no OuterPosition / InnerSize");
+		assert(n.rect.min.x < OUTSIDE.min.x - 300, "the system moved the OS window: %s", n.rect);
+		s.drop();
+		ws = s.window_of(2);
+		assert(n.position_commands == 0 && n.size_commands == 0);
+		assert(s.dock.find_tab(2)!!.surface != surface_index::MAIN, "a window moved by the system never docks");
+		assert(ws.is_native() && s.native(id).ran, "still native: it can't be seen to be back inside");
+		assert(near(ws.desktop_rect()!!.min, OUTSIDE.min), "position unknown: the hint stays: %s", ws.desktop_rect()!!);
+		assert(n.builder.has_position && near(n.builder.position, OUTSIDE.min), "the builder keeps its creation values");
+		assert(n.builder.has_inner_size && near(n.builder.inner_size, OUTSIDE.size()));
+	};
+}
+
+fn void placed_by_system_grips_send_begin_resize() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.wayland(dock_with_window(&at));
+		defer s.free();
+		ViewportId id = s.window_of(2).viewport_id()!!;
+		NativeSim* n = s.native(id);
+
+		Pos2 edge = { n.rect.max.x - 2, n.rect.center().y };
+		s.drag_to(edge, edge + (Vec2){ 60, 0 });
+		assert(n.begin_resizes == 1 && n.last_resize == EAST, "BeginResize(EAST): %d %s", n.begin_resizes, n.last_resize);
+		s.drop();
+		assert(n.start_drags == 0 && n.size_commands == 0 && n.position_commands == 0);
+		assert(n.rect.width() > OUTSIDE.width() + 30, "the system resized it: %s", n.rect);
+
+		Pos2 corner = { n.rect.min.x + 2, n.rect.max.y - 2 };
+		s.drag_to(corner, corner + (Vec2){ -30, 30 });
+		s.drop();
+		assert(n.begin_resizes == 2 && n.last_resize == SOUTH_WEST, "BeginResize(SOUTH_WEST): %s", n.last_resize);
+
+		Pos2 top = { n.rect.center().x, n.rect.min.y + 1 };
+		s.drag_to(top, top + (Vec2){ 0, -20 });
+		s.drop();
+		assert(n.begin_resizes == 3 && n.last_resize == NORTH, "BeginResize(NORTH): %s", n.last_resize);
+		assert(n.size_commands == 0 && n.position_commands == 0, "never InnerSize / OuterPosition");
+	};
+}
+
+fn void placed_by_system_window_follows_the_system_size() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.wayland(dock_with_window(&at));
+		defer s.free();
+		ViewportId id = s.window_of(2).viewport_id()!!;
+		NativeSim* n = s.native(id);
+		float leaf_width = s.dock.node_at(s.dock.find_tab(2)!!.node_path()).rect()!!.width();
+
+		// The compositor resizes the OS window (e.g. an interactive resize, or tiling).
+		n.rect.max += (Vec2){ 120, 70 };
+		s.frames(3);
+		egui_dock::WindowState* ws = s.window_of(2);
+		assert(near(ws.desktop_rect()!!.size(), n.rect.size(), 0.01f), "the dock window has the OS window's size: %s vs %s",
+			ws.desktop_rect()!!, n.rect);
+		assert(near(ws.rect().size(), n.rect.size(), 0.01f), "rect() too: %s", ws.rect());
+		float wider = s.dock.node_at(s.dock.find_tab(2)!!.node_path()).rect()!!.width();
+		assert(near({ wider, 0 }, { leaf_width + 120, 0 }, 1.0f), "the leaf is laid out at the new size: %s -> %s", leaf_width, wider);
+		assert(n.size_commands == 0, "no InnerSize back");
+		assert(near(n.builder.inner_size, OUTSIDE.size()), "the builder's size is not changed: nothing to fight the system");
+	};
+}
+
+fn void placed_by_system_close_from_the_desktop_embeds_it() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.wayland(dock_with_window(&at));
+		defer s.free();
+		ViewportId id = s.window_of(2).viewport_id()!!;
+		NativeSim* n = s.native(id);
+		n.close_next = true;
+		s.frames(3);
+		egui_dock::WindowState* ws = s.window_of(2);
+		assert(!ws.is_native(), "closed from the desktop: embedded again");
+		assert(!s.native(id).ran, "its viewport is no longer shown");
+		assert(s.dock.find_tab(2)!!.surface != surface_index::MAIN, "still a floating window, with its tab");
+		assert(inside(ws.rect(), ROOT_LOCAL), "inside the root viewport: %s", ws.rect());
+		assert(near(ws.rect().size(), OUTSIDE.size()), "with its size: %s", ws.rect());
+
+		// And from code: `set_native` / `set_embedded`.
+		ws.set_native(OUTSIDE);
+		s.frames(2);
+		assert(s.window_of(2).is_native() && s.native(id).ran, "native again");
+		s.window_of(2).set_embedded();
+		s.frames(2);
+		ws = s.window_of(2);
+		assert(!ws.is_native() && !s.native(id).ran, "set_embedded");
+		assert(inside(ws.rect(), ROOT_LOCAL), "%s", ws.rect());
+	};
+}
+
+fn void placed_by_system_tear_off_at_the_root_edge() @test
+{
+	@pool()
+	{
+		Sim s;
+		s.wayland(dock_with_window());
+		defer s.free();
+		egui_dock::WindowState* ws = s.window_of(2);
+		Rect before = ws.rect();
+		assert(!ws.is_native());
+
+		Pos2 from = s.tab_bar(2);
+		s.drag_to(from, from + (Vec2){ 300, 0 });
+		ws = s.window_of(2);
+		assert(ws.is_native(), "dragged across the right edge: native");
+		NativeSim* n = s.native(ws.viewport_id()!!);
+		assert(n && n.ran);
+		assert(n.start_drags == 1, "StartDrag on its first frame, the button still down: %d", n.start_drags);
+		assert(n.position_commands == 0 && n.size_commands == 0);
+		// The root viewport's origin is unknown: the estimate is the rect in the root viewport's points.
+		assert(n.builder.has_position && near({ 0, n.builder.position.y }, { 0, before.min.y }), "estimated: %s", n.builder.position);
+		assert(n.builder.position.x > before.min.x && n.builder.position.x + before.width() > ROOT_LOCAL.max.x, "%s", n.builder.position);
+		assert(near(n.builder.inner_size, before.size()), "same size");
+		assert(n.rect.min.x > n.builder.position.x + 50, "the system carried on the move: %s", n.rect);
+
+		s.drop();
+		ws = s.window_of(2);
+		assert(ws.is_native() && s.native(ws.viewport_id()!!).ran, "stays native");
+		assert(n.start_drags == 1 && n.position_commands == 0);
+		assert(ws.has_embedded_rect && inside(ws.embedded_rect, ROOT_LOCAL), "its embedded rect is kept: %s", ws.embedded_rect);
+
+		// Closing it puts it back there.
+		Rect back = ws.embedded_rect;
+		n.close_next = true;
+		s.frames(3);
+		ws = s.window_of(2);
+		assert(!ws.is_native() && near(ws.rect().min, back.min) && near(ws.rect().size(), back.size()), "%s vs %s", ws.rect(), back);
+	};
+}
+
+fn void placed_by_system_no_mis_docking_without_positions() @test
+{
+	@pool()
+	{
+		DockState{int} dock = dock_state::new{int}(mem, { 0, 1 });
+		SurfaceIndex w = dock.add_window({ 2, 3 });
+		dock.get_window_state_mut(w)!!.set_native(OUTSIDE);
+		Sim s;
+		s.wayland(dock);
+		defer s.free();
+		s.drag_docks = false;
+		ViewportId id = s.window_of(2).viewport_id()!!;
+		Rect leaf = s.dock.node_at(s.dock.find_tab(2)!!.node_path()).rect()!!;
+		Pos2 title = s.window_origin(2) + (Vec2){ leaf.min.x + 25, leaf.min.y + 12 };
+		s.drag_to(title, s.main_leaf_center(0));
+		s.drop();
+		assert(s.dock.find_tab(2)!!.surface == w && s.dock.find_tab(3)!!.surface == w, "the tab stays in its window");
+		assert(s.dock.main_surface().num_tabs() == 2, "nothing docked in the root viewport");
+		assert(s.window_of(2).is_native() && s.native(id).ran);
+		assert(s.native(id).start_drags == 0, "a tab drag is no window move");
+		// The tab can still be dragged within the window afterwards: nothing is stuck.
+		assert(!s.window_of(2).dragged());
+	};
+}
+
+fn void placed_by_system_with_reported_positions_docks_a_tab() @test
+{
+	@pool()
+	{
+		// Positions reported (as X11 can): the tab of a native window docks onto the main dock as without the option.
+		DockState{int} dock = dock_state::new{int}(mem, { 0, 1 });
+		SurfaceIndex w = dock.add_window({ 2, 3 });
+		dock.get_window_state_mut(w)!!.set_native(OUTSIDE);
+		Sim s;
+		s.init(dock, placed_by_system: true, report_positions: true);
+		defer s.free();
+		s.drag_docks = false;
+		Rect leaf = s.dock.node_at(s.dock.find_tab(2)!!.node_path()).rect()!!;
+		Pos2 title = s.window_origin(2) + (Vec2){ leaf.min.x + 25, leaf.min.y + 12 };
+		s.drag_to(title, s.main_leaf_center(0));
+		s.drop();
+		assert(s.dock.find_tab(2)!!.surface == surface_index::MAIN, "docked in the root viewport");
+		assert(s.window_of(3).is_native());
+		assert(same_rect(s.window_of(3).desktop_rect()!!, s.native(s.window_of(3).viewport_id()!!).rect), "the reported rect");
+	};
+}
+
+fn void placed_by_system_text_round_trip() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.wayland(dock_with_window(&at));
+		defer s.free();
+		NativeSim* n = s.native(s.window_of(2).viewport_id()!!);
+		n.rect.max.x += 40; // resized by the system
+		s.frames(3);
+		String text = s.dock.to_text(tmem);
+		assert(text.contains(" native=1 desktop=1000,200,1290,380"), "the hint, with the size: %s", text);
+		DockState{int} loaded = dock_state::from_text{int}(mem, text)!!;
+		defer loaded.free();
+		egui_dock::WindowState* ws = loaded.get_window_state_mut(loaded.find_tab(2)!!.surface)!!;
+		assert(ws.is_native() && same_rect(ws.desktop_rect()!!, { { 1000, 200 }, { 1290, 380 } }));
+		assert(loaded.to_text(tmem) == text, "round trip");
+	};
+}
+
+fn void without_placed_by_system_nothing_changes() @test
+{
+	@pool()
+	{
+		// The option off: the dock moves and resizes the native window itself, and closing it closes it.
+		Rect at = OUTSIDE;
+		Sim s;
+		s.init(dock_with_window(&at));
+		defer s.free();
+		ViewportId id = s.window_of(2).viewport_id()!!;
+		NativeSim* n = s.native(id);
+		Pos2 from = s.tab_bar(2);
+		s.drag_to(from, from + (Vec2){ 50, 40 });
+		s.drop();
+		Pos2 edge = { n.rect.max.x - 2, n.rect.center().y };
+		s.drag_to(edge, edge + (Vec2){ 60, 0 });
+		s.drop();
+		assert(n.start_drags == 0 && n.begin_resizes == 0, "no StartDrag / BeginResize");
+		assert(n.position_commands > 0 && n.size_commands > 0, "OuterPosition / InnerSize");
+		n.close_next = true;
+		s.frames(3);
+		assert(@catch(s.dock.find_tab(2)), "closed from the desktop: the window and its tab are closed");
 	};
 }
