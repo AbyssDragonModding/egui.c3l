@@ -596,7 +596,7 @@ fn void recording_writes_an_animated_png()
 	assert(harness.is_recording());
 	harness.get_by_label("Click me").click();
 	harness.run();
-	String video = harness.finish_recording(tmem)!!;
+	String video = harness.finish_recording(allocator: tmem)!!;
 	assert(!harness.is_recording());
 	assert(clicked);
 	assert(video.ends_with("session.png"), "%s", video);
@@ -646,7 +646,7 @@ fn void recording_writes_png_frames()
 	harness.get_by_label("Click me").click();
 	harness.run();
 	harness.step();
-	String frames = harness.finish_recording(tmem)!!;
+	String frames = harness.finish_recording(allocator: tmem)!!;
 	assert(!harness.is_recording());
 	assert(frames.ends_with("session"), "%s", frames);
 	assert(clicked);
@@ -893,4 +893,34 @@ fn void missing_glyph_is_allowed_on_request()
 	Harness* harness = harness::builder().allow_missing_glyphs().build_ui(fn (Ui* ui, void* u) { ui.label(NO_FONT_HAS_THIS); });
 	defer harness.free();
 	harness.run();
+}
+
+<* `RecordingError`: the fault plus the data of Rust's variant, and Rust's `Display` messages. *>
+fn void recording_error_has_the_rust_variant_data()
+{
+	String dir = helpers::out_dir("recording_error");
+	Harness* harness = harness::new_ui(fn (Ui* ui, void* u) { ui.label("Error"); });
+	defer harness.free();
+
+	RecordingError error = { .allocator = tmem };
+	assert(@catch(harness.finish_recording(&error)) == egui_kittest::RECORDING_NOT_RECORDING);
+	assert(error.is_err() && error.kind == egui_kittest::RECORDING_NOT_RECORDING);
+	assert(string::tformat("%s", &error) == "No recording is running");
+
+	harness.start_recording(egui_kittest::recording_options(string::tformat("%s/empty.mp4", dir), 10.0f));
+	assert(@catch(harness.finish_recording(&error)) == egui_kittest::RECORDING_NO_FRAMES);
+	assert(string::tformat("%s", &error) == "The recording contains no frames");
+
+	// A file where the recording's directory should be: the directory can't be created (Rust: `RecordingError::Io`).
+	String blocker = string::tformat("%s/blocker", dir);
+	file::save(blocker, "not a directory")!!;
+	RecordingOptions options = egui_kittest::recording_options(string::tformat("%s/sub/frames.mp4", blocker), 10.0f);
+	options.format = PNG_FRAMES;
+	harness.start_recording(options);
+	harness.step();
+	assert(@catch(harness.finish_recording(&error)) == egui_kittest::RECORDING_IO);
+	assert(error.kind == egui_kittest::RECORDING_IO && error.err && error.path.starts_with(blocker), "%s", error.path);
+	assert(string::tformat("%s", &error).starts_with(string::tformat("Failed to write %s", blocker)));
+	error.free();
+	assert(!error.is_err() && !error.path.len);
 }

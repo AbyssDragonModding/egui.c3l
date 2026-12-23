@@ -121,19 +121,19 @@ fn void leaf_close_button_and_middle_click() @test => @pool()
 	assert(close_buttons[0].rect().center().x < harness.get_by_label("Tab 2").rect().min.x);
 	close_buttons[0].click();
 	harness.run();
-	assert(main_leaf(&app).tabs.len() == 2);
+	assert(main_leaf(&app).tabs().len == 2);
 	assert(!has_label(harness, "Tab 1"));
 
 	// A middle click closes a closeable tab, but not a non-closeable one.
 	harness.get_by_label("Tab 2").click_button(MIDDLE);
 	harness.run();
-	assert(main_leaf(&app).tabs.len() == 2);
+	assert(main_leaf(&app).tabs().len == 2);
 	assert(has_label(harness, "Tab 2"));
 
 	$if EGUI_MIDDLE_CLICKED:
 		harness.get_by_label("Tab 3").click_button(MIDDLE);
 		harness.run();
-		assert(main_leaf(&app).tabs.len() == 1);
+		assert(main_leaf(&app).tabs().len == 1);
 		assert(!has_label(harness, "Tab 3"));
 		assert(*main_leaf(&app).tab_at(0) == 2);
 	$endif
@@ -157,7 +157,7 @@ fn void leaf_context_menu_close() @test => @pool()
 	assert(has_label(harness, "Eject"));
 	harness.get_by_label("Close").click();
 	harness.run();
-	assert(main_leaf(&app).tabs.len() == 2);
+	assert(main_leaf(&app).tabs().len == 2);
 	assert(!has_label(harness, "Tab 2"));
 	assert(!has_label(harness, "Close"), "the menu closes");
 
@@ -180,7 +180,7 @@ fn void leaf_context_menu_eject() @test => @pool()
 	harness.get_by_label("Eject").click();
 	harness.run();
 
-	assert(main_leaf(&app).tabs.len() == 2);
+	assert(main_leaf(&app).tabs().len == 2);
 	TabPath ejected = app.dock.find_tab(3)!!;
 	assert(!ejected.surface.is_main(), "the tab moved to a window surface");
 	assert(has_label(harness, "Tab 3"), "the window shows the tab");

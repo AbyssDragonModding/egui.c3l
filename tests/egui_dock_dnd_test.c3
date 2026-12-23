@@ -732,7 +732,7 @@ fn void drag_separator_changes_fraction() @test
 		defer sim.free();
 		sim.frame();
 		Node{int}* root = dock.main_surface().node_at(0);
-		Rect rect = root.split_.rect;
+		Rect rect = root.split_.rect();
 		float x = rect.min.x + rect.width() * 0.5f;
 		float y = rect.center().y;
 		sim.drag({ x, y }, { x + 100, y });
@@ -893,7 +893,7 @@ fn void drag_window_onto_tab_bar_merges() @test
 		// The empty part of the main leaf's tab bar.
 		sim.drag(window_tab_bar(&dock, w), { 300, 10 });
 		LeafNode{int}* leaf = &dock.main_surface().node_at(0).leaf_;
-		assert(leaf.get_tabs() == (int[]){ 0, 1, 2 } && leaf.active == 2, "merged, tab 2 active: %d", leaf.active);
+		assert(leaf.tabs() == (int[]){ 0, 1, 2 } && leaf.active == 2, "merged, tab 2 active: %d", leaf.active);
 		assert(dock.valid_surface_indices().len == 1, "the window is gone");
 	};
 }

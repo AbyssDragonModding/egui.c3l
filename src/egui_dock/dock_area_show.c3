@@ -74,7 +74,7 @@ fn void DockArea.show_inside(self, Ui* ui, TabViewer tab_viewer)
 						{
 							if (try leaf = self.dock_state.leaf_mut(src.node_path()))
 							{
-								if (leaf.tabs.len() < src_tab_count && leaf.tab_bar_hidden) leaf.tab_bar_hidden = false;
+								if (leaf.tabs_.len() < src_tab_count && leaf.tab_bar_hidden) leaf.tab_bar_hidden = false;
 							}
 						}
 					}
@@ -117,7 +117,7 @@ fn void DockArea.show_inside(self, Ui* ui, TabViewer tab_viewer)
 				}
 				LeafNode*? leaf = self.dock_state.leaf_mut(path.node_path());
 				if (catch leaf) break;
-				if ((sz)path.tab >= leaf.tabs.len()) break;
+				if ((sz)path.tab >= leaf.tabs_.len()) break;
 				switch (tab_viewer.call_on_close(leaf.tab_at(path.tab)))
 				{
 					case CLOSE:
@@ -419,7 +419,7 @@ fn void DockArea.compute_rect_sizes(&self, Ui* ui, NodePath path, Rect max_rect)
 
 	if ((left_collapsed || right_collapsed) && node.is_vertical())
 	{
-		Rect rect = node.split_.rect;
+		Rect rect = node.split_.rect_;
 		assert(!rect.any_nan() && rect.is_finite());
 		rect = egui_dock::expand_to_pixel(rect, pixels_per_point);
 
@@ -447,7 +447,7 @@ fn void DockArea.compute_rect_sizes(&self, Ui* ui, NodePath path, Rect max_rect)
 
 	// Rust: `duplicate!` over Horizontal (x / width / left_of / right_of) and Vertical (y / height / above / below).
 	bool horizontal = node.is_horizontal();
-	Rect rect = node.split_.rect;
+	Rect rect = node.split_.rect_;
 	assert(!rect.any_nan() && rect.is_finite());
 	rect = egui_dock::expand_to_pixel(rect, pixels_per_point);
 
@@ -630,7 +630,7 @@ fn void DockArea.show_root_surface_around_central(&self, Ui* ui, TabViewer tab_v
 			self.show_leaf(ui, state, path, tab_viewer);
 			continue;
 		}
-		Rect rect = node.leaf_.rect;
+		Rect rect = node.leaf_.rect_;
 		if (rect.width() <= 0.0f || rect.height() <= 0.0f) continue;
 		CentralAreaCall call = { .area = self, .viewer = tab_viewer, .state = state, .path = path, .rect = rect };
 		self.show_claim_area(ui, self.id_.with("central_mode_leaf").with_int((ulong)i), rect, false, fn (Ui* aui, void* user) {
@@ -814,7 +814,7 @@ fn void DockArea.show_window_surface(&self, Ui* ui, SurfaceIndex surf_index, Tab
 		}
 	}, &call);
 
-	// C3: fill in the window rect and drag flag, which `WindowState.rect()` / `get_dragged()` report (Rust declares
+	// C3: fill in the window rect and drag flag, which `WindowState.rect()` / `dragged()` report (Rust declares
 	// these fields but never sets them).
 	if (try response)
 	{
@@ -822,7 +822,7 @@ fn void DockArea.show_window_surface(&self, Ui* ui, SurfaceIndex surf_index, Tab
 		{
 			ws.has_screen_rect = true;
 			ws.screen_rect = response.response.rect;
-			ws.dragged = response.response.dragged();
+			ws.dragged_ = response.response.dragged();
 		}
 		if (self.window_drag_docks_ && response.response.dragged() && ui.input().pointer.is_decidedly_dragging())
 		{

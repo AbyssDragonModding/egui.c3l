@@ -10800,28 +10800,6 @@
 "c3": "free egui::accessibility"
 },
 {
-"file": "animation_manager.rs",
-"kind": "fn",
-"name": "animate_bool",
-"owner": "AnimationManager",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "AnimationManager.animate_bool"
-},
-{
-"file": "animation_manager.rs",
-"kind": "fn",
-"name": "animate_value",
-"owner": "AnimationManager",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "AnimationManager.animate_value"
-},
-{
 "file": "callstack.rs",
 "kind": "fn",
 "name": "capture",
@@ -10886,17 +10864,6 @@
 "inline_private": false,
 "st": "Y",
 "c3": "egui::repaint_cause::new_reason"
-},
-{
-"file": "context.rs",
-"kind": "fn",
-"name": "requested_immediate_repaint_prev_pass",
-"owner": "ViewportRepaintInfo",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "ViewportRepaintInfo.requested_immediate_repaint_prev_pass"
 },
 {
 "file": "context.rs",
@@ -13936,50 +13903,6 @@
 },
 {
 "file": "layout.rs",
-"kind": "fn",
-"name": "expand_to_include_rect",
-"owner": "Region",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Region.expand_to_include_rect"
-},
-{
-"file": "layout.rs",
-"kind": "fn",
-"name": "expand_to_include_x",
-"owner": "Region",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Region.expand_to_include_x"
-},
-{
-"file": "layout.rs",
-"kind": "fn",
-"name": "expand_to_include_y",
-"owner": "Region",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Region.expand_to_include_y"
-},
-{
-"file": "layout.rs",
-"kind": "fn",
-"name": "sanity_check",
-"owner": "Region",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Region.sanity_check"
-},
-{
-"file": "layout.rs",
 "kind": "struct",
 "name": "Layout",
 "owner": null,
@@ -14998,138 +14921,6 @@
 "inline_private": false,
 "st": "Y",
 "c3": "TypedPluginGuard"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "new",
-"owner": "PluginHandle",
-"selfp": false,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "egui::plugin_handle::new"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "dyn_plugin_mut",
-"owner": "PluginHandle",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "PluginHandle.dyn_plugin_mut"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "typed_plugin_mut",
-"owner": "PluginHandle",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "PluginHandle.typed_plugin_mut"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "on_begin_pass",
-"owner": "PluginsOrdered",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on CallbackPlugin,Context,DragAndDrop,LabelSelectionState"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "on_end_pass",
-"owner": "PluginsOrdered",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on CallbackPlugin,Context,DebugTextPlugin,DragAndDrop"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "on_input",
-"owner": "PluginsOrdered",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Plugins"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "on_output",
-"owner": "PluginsOrdered",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Plugins"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "on_exit",
-"owner": "PluginsOrdered",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Context,Plugins"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "on_widget_under_pointer",
-"owner": "PluginsOrdered",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Plugins"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "ordered_plugins",
-"owner": "Plugins",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Plugins.ordered_plugins"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "add",
-"owner": "Plugins",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Plugins.add"
-},
-{
-"file": "plugin.rs",
-"kind": "fn",
-"name": "get",
-"owner": "Plugins",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Plugins.get"
 },
 {
 "file": "plugin.rs",
@@ -25658,61 +25449,6 @@
 "c3": "Window.show"
 },
 {
-"file": "containers/window.rs",
-"kind": "fn",
-"name": "resizable",
-"owner": "PossibleInteractions",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Panel,Resize,Window"
-},
-{
-"file": "containers/window.rs",
-"kind": "fn",
-"name": "any",
-"owner": "SideResponse",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "N",
-"c3": "(type missing)"
-},
-{
-"file": "containers/window.rs",
-"kind": "fn",
-"name": "set_cursor",
-"owner": "ResizeInteraction",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Placer,Ui"
-},
-{
-"file": "containers/window.rs",
-"kind": "fn",
-"name": "any_hovered",
-"owner": "ResizeInteraction",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on LabelSelectionState"
-},
-{
-"file": "containers/window.rs",
-"kind": "fn",
-"name": "any_dragged",
-"owner": "ResizeInteraction",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "N",
-"c3": "(type missing)"
-},
-{
 "file": "data/key.rs",
 "kind": "enum",
 "name": "Key",
@@ -27116,61 +26852,6 @@
 },
 {
 "file": "input_state/mod.rs",
-"kind": "fn",
-"name": "is_double",
-"owner": "Click",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Click.is_double"
-},
-{
-"file": "input_state/mod.rs",
-"kind": "fn",
-"name": "is_triple",
-"owner": "Click",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "Click.is_triple"
-},
-{
-"file": "input_state/mod.rs",
-"kind": "fn",
-"name": "is_press",
-"owner": "PointerEvent",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "PointerEvent.is_press"
-},
-{
-"file": "input_state/mod.rs",
-"kind": "fn",
-"name": "is_release",
-"owner": "PointerEvent",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "PointerEvent.is_release"
-},
-{
-"file": "input_state/mod.rs",
-"kind": "fn",
-"name": "is_click",
-"owner": "PointerEvent",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "PointerEvent.is_click"
-},
-{
-"file": "input_state/mod.rs",
 "kind": "struct",
 "name": "PointerState",
 "owner": null,
@@ -27632,61 +27313,6 @@
 "c3": "MultiTouchInfo"
 },
 {
-"file": "input_state/touch_state.rs",
-"kind": "fn",
-"name": "new",
-"owner": "TouchState",
-"selfp": false,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "egui::touch_state::new"
-},
-{
-"file": "input_state/touch_state.rs",
-"kind": "fn",
-"name": "begin_pass",
-"owner": "TouchState",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "TouchState.begin_pass"
-},
-{
-"file": "input_state/touch_state.rs",
-"kind": "fn",
-"name": "any_touches",
-"owner": "TouchState",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "TouchState.any_touches"
-},
-{
-"file": "input_state/touch_state.rs",
-"kind": "fn",
-"name": "info",
-"owner": "TouchState",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "TouchState.info"
-},
-{
-"file": "input_state/touch_state.rs",
-"kind": "fn",
-"name": "ui",
-"owner": "TouchState",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "TouchState.ui"
-},
-{
 "file": "input_state/wheel_state.rs",
 "kind": "enum",
 "name": "Status",
@@ -27839,50 +27465,6 @@
 "inline_private": false,
 "st": "Y",
 "c3": "Options.ui"
-},
-{
-"file": "memory/mod.rs",
-"kind": "fn",
-"name": "new",
-"owner": "FocusWidget",
-"selfp": false,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "free fn in egui::aligned,egui::area,egui::atoms"
-},
-{
-"file": "memory/mod.rs",
-"kind": "fn",
-"name": "via",
-"owner": "FocusWidget",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "N",
-"c3": "(type missing)"
-},
-{
-"file": "memory/mod.rs",
-"kind": "fn",
-"name": "is_using_pointer",
-"owner": "InteractionState",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "InteractionState.is_using_pointer"
-},
-{
-"file": "memory/mod.rs",
-"kind": "fn",
-"name": "focused",
-"owner": "Focus",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on Memory"
 },
 {
 "file": "memory/mod.rs",
@@ -29890,28 +29472,6 @@
 "c3": "Themes.get"
 },
 {
-"file": "util/fixed_cache.rs",
-"kind": "fn",
-"name": "get",
-"owner": "FixedCache",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "FixedCache.get"
-},
-{
-"file": "util/fixed_cache.rs",
-"kind": "fn",
-"name": "set",
-"owner": "FixedCache",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "Y",
-"c3": "FixedCache.set"
-},
-{
 "file": "util/id_type_map.rs",
 "kind": "struct",
 "name": "TypeId",
@@ -29943,17 +29503,6 @@
 "inline_private": false,
 "st": "N",
 "c3": ""
-},
-{
-"file": "util/id_type_map.rs",
-"kind": "fn",
-"name": "is_temp",
-"owner": "Element",
-"selfp": true,
-"tfns": [],
-"inline_private": false,
-"st": "P",
-"c3": "on IdTypeEntry"
 },
 {
 "file": "util/id_type_map.rs",
@@ -37069,7 +36618,7 @@
 "tfns": [],
 "inline_private": false,
 "st": "Y",
-"c3": "egui_plot::plot_points::new"
+"c3": "egui_plot::points::new"
 },
 {
 "file": "data.rs",
@@ -39434,7 +38983,7 @@
 "tfns": [],
 "inline_private": false,
 "st": "Y",
-"c3": "egui_plot::line::new"
+"c3": "egui_plot::vline::new"
 },
 {
 "file": "items/line.rs",
@@ -43818,8 +43367,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "Clipboard"
 },
 {
 "file": "clipboard.rs",
@@ -43829,8 +43378,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "egui_winit::clipboard::new"
 },
 {
 "file": "clipboard.rs",
@@ -43840,8 +43389,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Clipboard.get"
 },
 {
 "file": "clipboard.rs",
@@ -43851,8 +43400,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "Clipboard.set_text"
 },
 {
 "file": "clipboard.rs",
@@ -43862,8 +43411,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "Clipboard.get_image"
 },
 {
 "file": "clipboard.rs",
@@ -43873,8 +43422,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "Clipboard.set_image"
 },
 {
 "file": "clipboard.rs",
@@ -43884,8 +43433,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "Clipboard.get_primary_text"
 },
 {
 "file": "clipboard.rs",
@@ -43895,8 +43444,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "Clipboard.set_primary_text"
 },
 {
 "file": "lib.rs",
@@ -43906,8 +43455,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -43917,8 +43466,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "method on Window"
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -43928,8 +43477,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "EventResponse"
 },
 {
 "file": "lib.rs",
@@ -43950,8 +43499,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "type exists; ctor not found"
+"st": "Y",
+"c3": "egui_winit::state::new"
 },
 {
 "file": "lib.rs",
@@ -43961,8 +43510,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.init_accesskit"
 },
 {
 "file": "lib.rs",
@@ -43972,8 +43521,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.set_max_texture_side"
 },
 {
 "file": "lib.rs",
@@ -43983,8 +43532,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "free fn in egui_glfw,egui_sdl3"
+"st": "Y",
+"c3": "State.clipboard_text"
 },
 {
 "file": "lib.rs",
@@ -43994,8 +43543,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.clipboard_image"
 },
 {
 "file": "lib.rs",
@@ -44005,8 +43554,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "State.set_clipboard_text"
 },
 {
 "file": "lib.rs",
@@ -44016,8 +43565,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.allow_ime"
 },
 {
 "file": "lib.rs",
@@ -44027,8 +43576,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.set_allow_ime"
 },
 {
 "file": "lib.rs",
@@ -44038,8 +43587,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.clipboard_shortcuts"
 },
 {
 "file": "lib.rs",
@@ -44049,8 +43598,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.set_clipboard_shortcuts"
 },
 {
 "file": "lib.rs",
@@ -44060,8 +43609,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.egui_ctx"
 },
 {
 "file": "lib.rs",
@@ -44071,8 +43620,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.egui_input"
 },
 {
 "file": "lib.rs",
@@ -44082,8 +43631,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.egui_input_mut"
 },
 {
 "file": "lib.rs",
@@ -44093,8 +43642,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.take_egui_input"
 },
 {
 "file": "lib.rs",
@@ -44104,8 +43653,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.on_window_event"
 },
 {
 "file": "lib.rs",
@@ -44115,8 +43664,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.on_mouse_motion"
 },
 {
 "file": "lib.rs",
@@ -44126,8 +43675,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.is_pointer_in_window"
 },
 {
 "file": "lib.rs",
@@ -44137,8 +43686,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.is_any_pointer_button_down"
 },
 {
 "file": "lib.rs",
@@ -44148,8 +43697,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.on_accesskit_action_request"
 },
 {
 "file": "lib.rs",
@@ -44159,8 +43708,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.handle_platform_output"
 },
 {
 "file": "lib.rs",
@@ -44170,8 +43719,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "State.handle_platform_output_with_event_loop"
 },
 {
 "file": "lib.rs",
@@ -44181,8 +43730,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44192,8 +43741,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44203,8 +43752,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44214,8 +43763,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "ActionRequested"
 },
 {
 "file": "lib.rs",
@@ -44225,8 +43774,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "ActionRequested.wants_paint"
 },
 {
 "file": "lib.rs",
@@ -44236,8 +43785,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44258,8 +43807,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44269,8 +43818,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44280,8 +43829,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44291,8 +43840,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "method on Window"
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44302,8 +43851,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "lib.rs",
@@ -44313,8 +43862,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "macos_scroll_momentum.rs",
@@ -44324,8 +43873,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "ScrollMomentumMonitor"
 },
 {
 "file": "macos_scroll_momentum.rs",
@@ -44335,8 +43884,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "egui_winit::scroll_momentum_monitor::install"
 },
 {
 "file": "macos_scroll_momentum.rs",
@@ -44346,8 +43895,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "ScrollMomentumMonitor.latest_scroll_event_is_momentum"
 },
 {
 "file": "safe_area.rs",
@@ -44357,8 +43906,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": true,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "free egui_winit"
 },
 {
 "file": "window_settings.rs",
@@ -44368,8 +43917,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "WindowGeometry"
 },
 {
 "file": "window_settings.rs",
@@ -44379,8 +43928,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "egui_winit::window_geometry::from_window"
 },
 {
 "file": "window_settings.rs",
@@ -44390,8 +43939,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "WindowSettings"
 },
 {
 "file": "window_settings.rs",
@@ -44401,8 +43950,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "egui_winit::window_settings::from_window"
 },
 {
 "file": "window_settings.rs",
@@ -44412,8 +43961,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "on Window"
+"st": "Y",
+"c3": "WindowSettings.inner_size_points"
 },
 {
 "file": "window_settings.rs",
@@ -44423,8 +43972,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.normal_geometry"
 },
 {
 "file": "window_settings.rs",
@@ -44434,8 +43983,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.initialize_viewport_builder"
 },
 {
 "file": "window_settings.rs",
@@ -44445,8 +43994,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.initialize_window"
 },
 {
 "file": "window_settings.rs",
@@ -44456,8 +44005,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.before_first_show"
 },
 {
 "file": "window_settings.rs",
@@ -44467,8 +44016,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.after_first_show"
 },
 {
 "file": "window_settings.rs",
@@ -44478,8 +44027,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.clamp_size_to_sane_values"
 },
 {
 "file": "window_settings.rs",
@@ -44489,8 +44038,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WindowSettings.clamp_position_to_monitors"
 }
 ],
 "accesskit": [
@@ -45494,8 +45043,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "ChildIds"
 },
 {
 "file": "iterators.rs",
@@ -45505,8 +45054,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "FollowingSiblings"
 },
 {
 "file": "iterators.rs",
@@ -45516,8 +45065,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "PrecedingSiblings"
 },
 {
 "file": "iterators.rs",
@@ -45527,8 +45076,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "FollowingFilteredSiblings"
 },
 {
 "file": "iterators.rs",
@@ -45538,8 +45087,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "PrecedingFilteredSiblings"
 },
 {
 "file": "iterators.rs",
@@ -45549,8 +45098,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "FilteredChildren"
 },
 {
 "file": "node.rs",
@@ -45560,8 +45109,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "FullNodeId"
 },
 {
 "file": "node.rs",
@@ -45912,8 +45461,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "field NodeRef.id"
+"st": "Y",
+"c3": "NodeRef.id"
 },
 {
 "file": "node.rs",
@@ -45923,8 +45472,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.locate"
 },
 {
 "file": "node.rs",
@@ -46847,8 +46396,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "Position"
 },
 {
 "file": "text.rs",
@@ -46858,8 +46407,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.to_raw"
 },
 {
 "file": "text.rs",
@@ -46869,8 +46418,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.inner_node"
 },
 {
 "file": "text.rs",
@@ -46880,8 +46429,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_format_start"
 },
 {
 "file": "text.rs",
@@ -46891,8 +46440,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_word_start"
 },
 {
 "file": "text.rs",
@@ -46902,8 +46451,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_line_start"
 },
 {
 "file": "text.rs",
@@ -46913,8 +46462,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_line_end"
 },
 {
 "file": "text.rs",
@@ -46924,8 +46473,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_paragraph_start"
 },
 {
 "file": "text.rs",
@@ -46935,8 +46484,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_paragraph_end"
 },
 {
 "file": "text.rs",
@@ -46946,8 +46495,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_paragraph_separator"
 },
 {
 "file": "text.rs",
@@ -46957,8 +46506,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_page_start"
 },
 {
 "file": "text.rs",
@@ -46968,8 +46517,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_document_start"
 },
 {
 "file": "text.rs",
@@ -46979,8 +46528,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.is_document_end"
 },
 {
 "file": "text.rs",
@@ -46990,8 +46539,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.to_degenerate_range"
 },
 {
 "file": "text.rs",
@@ -47001,8 +46550,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.to_global_usv_index"
 },
 {
 "file": "text.rs",
@@ -47012,8 +46561,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.to_global_utf16_index"
 },
 {
 "file": "text.rs",
@@ -47023,8 +46572,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.to_line_index"
 },
 {
 "file": "text.rs",
@@ -47034,8 +46583,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.biased_to_start"
 },
 {
 "file": "text.rs",
@@ -47045,8 +46594,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.biased_to_end"
 },
 {
 "file": "text.rs",
@@ -47056,8 +46605,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_character_start"
 },
 {
 "file": "text.rs",
@@ -47067,8 +46616,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_character_end"
 },
 {
 "file": "text.rs",
@@ -47078,8 +46627,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.backward_to_character_start"
 },
 {
 "file": "text.rs",
@@ -47089,8 +46638,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_format_start"
 },
 {
 "file": "text.rs",
@@ -47100,8 +46649,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_format_end"
 },
 {
 "file": "text.rs",
@@ -47111,8 +46660,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.backward_to_format_start"
 },
 {
 "file": "text.rs",
@@ -47122,8 +46671,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_word_start"
 },
 {
 "file": "text.rs",
@@ -47133,8 +46682,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_word_end"
 },
 {
 "file": "text.rs",
@@ -47144,8 +46693,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.backward_to_word_start"
 },
 {
 "file": "text.rs",
@@ -47155,8 +46704,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_line_start"
 },
 {
 "file": "text.rs",
@@ -47166,8 +46715,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_line_end"
 },
 {
 "file": "text.rs",
@@ -47177,8 +46726,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.backward_to_line_start"
 },
 {
 "file": "text.rs",
@@ -47188,8 +46737,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_paragraph_start"
 },
 {
 "file": "text.rs",
@@ -47199,8 +46748,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_paragraph_end"
 },
 {
 "file": "text.rs",
@@ -47210,8 +46759,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.backward_to_paragraph_start"
 },
 {
 "file": "text.rs",
@@ -47221,8 +46770,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_page_start"
 },
 {
 "file": "text.rs",
@@ -47232,8 +46781,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.forward_to_page_end"
 },
 {
 "file": "text.rs",
@@ -47243,8 +46792,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.backward_to_page_start"
 },
 {
 "file": "text.rs",
@@ -47254,8 +46803,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.document_end"
 },
 {
 "file": "text.rs",
@@ -47265,8 +46814,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "Position.document_start"
 },
 {
 "file": "text.rs",
@@ -47276,8 +46825,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "RangePropertyValue"
 },
 {
 "file": "text.rs",
@@ -47287,8 +46836,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "RangePropertyValue.map"
 },
 {
 "file": "text.rs",
@@ -47298,8 +46847,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "TextRange"
 },
 {
 "file": "text.rs",
@@ -47309,8 +46858,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.get_node"
 },
 {
 "file": "text.rs",
@@ -47320,8 +46869,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.start_position"
 },
 {
 "file": "text.rs",
@@ -47331,8 +46880,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.end_position"
 },
 {
 "file": "text.rs",
@@ -47342,8 +46891,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.is_degenerate"
 },
 {
 "file": "text.rs",
@@ -47353,8 +46902,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.traverse_text"
 },
 {
 "file": "text.rs",
@@ -47364,8 +46913,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.write_text"
 },
 {
 "file": "text.rs",
@@ -47375,8 +46924,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.text"
 },
 {
 "file": "text.rs",
@@ -47386,8 +46935,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.bounding_boxes"
 },
 {
 "file": "text.rs",
@@ -47397,8 +46946,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.set_start"
 },
 {
 "file": "text.rs",
@@ -47408,8 +46957,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.set_end"
 },
 {
 "file": "text.rs",
@@ -47419,8 +46968,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.to_text_selection"
 },
 {
 "file": "text.rs",
@@ -47430,8 +46979,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "TextRange.downgrade"
 },
 {
 "file": "text.rs",
@@ -47441,8 +46990,8 @@
 "selfp": false,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "WeakTextRange"
 },
 {
 "file": "text.rs",
@@ -47452,8 +47001,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WeakTextRange.get_node_id"
 },
 {
 "file": "text.rs",
@@ -47463,8 +47012,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WeakTextRange.get_start_comparable"
 },
 {
 "file": "text.rs",
@@ -47474,8 +47023,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WeakTextRange.get_end_comparable"
 },
 {
 "file": "text.rs",
@@ -47485,8 +47034,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WeakTextRange.upgrade_node"
 },
 {
 "file": "text.rs",
@@ -47496,8 +47045,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": "(type missing)"
+"st": "Y",
+"c3": "WeakTextRange.upgrade"
 },
 {
 "file": "text.rs",
@@ -47518,8 +47067,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.document_start"
 },
 {
 "file": "text.rs",
@@ -47529,8 +47078,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.document_end"
 },
 {
 "file": "text.rs",
@@ -47540,8 +47089,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.document_range"
 },
 {
 "file": "text.rs",
@@ -47551,8 +47100,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.has_text_selection"
 },
 {
 "file": "text.rs",
@@ -47562,8 +47111,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.text_selection"
 },
 {
 "file": "text.rs",
@@ -47573,8 +47122,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.text_selection_anchor"
 },
 {
 "file": "text.rs",
@@ -47584,8 +47133,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.text_selection_focus"
 },
 {
 "file": "text.rs",
@@ -47595,8 +47144,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.text_position_at_point"
 },
 {
 "file": "text.rs",
@@ -47606,8 +47155,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.line_range_from_index"
 },
 {
 "file": "text.rs",
@@ -47617,8 +47166,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.text_position_from_global_usv_index"
 },
 {
 "file": "text.rs",
@@ -47628,8 +47177,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "NodeRef.text_position_from_global_utf16_index"
 },
 {
 "file": "tree.rs",
@@ -47672,8 +47221,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "TreeState.node_by_tree_local_id"
 },
 {
 "file": "tree.rs",
@@ -47694,8 +47243,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "field TreeState.root"
+"st": "Y",
+"c3": "TreeState.root"
 },
 {
 "file": "tree.rs",
@@ -47705,8 +47254,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "TreeState.subtree_root"
 },
 {
 "file": "tree.rs",
@@ -47716,8 +47265,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "field TreeState.is_host_focused"
+"st": "Y",
+"c3": "TreeState.is_host_focused"
 },
 {
 "file": "tree.rs",
@@ -47760,8 +47309,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "field TreeState.focus"
+"st": "Y",
+"c3": "TreeState.focus"
 },
 {
 "file": "tree.rs",
@@ -47804,8 +47353,8 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "N",
-"c3": ""
+"st": "Y",
+"c3": "TreeState.locate_node"
 },
 {
 "file": "tree.rs",
@@ -47875,8 +47424,3025 @@
 "selfp": true,
 "tfns": [],
 "inline_private": false,
-"st": "P",
-"c3": "field Tree.state"
+"st": "Y",
+"c3": "Tree.state"
+}
+],
+"accesskit_windows": [
+{
+"file": "adapter.rs",
+"kind": "struct",
+"name": "Adapter",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "new",
+"owner": "Adapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_windows::adapter::new"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_if_active",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_if_active"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_window_focus_state",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_window_focus_state"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "handle_wm_getobject",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.handle_wm_getobject"
+},
+{
+"file": "adapter.rs",
+"kind": "struct",
+"name": "QueuedEvents",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "QueuedEvents"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "raise",
+"owner": "QueuedEvents",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "QueuedEvents.raise"
+},
+{
+"file": "subclass.rs",
+"kind": "struct",
+"name": "SubclassingAdapter",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "SubclassingAdapter"
+},
+{
+"file": "subclass.rs",
+"kind": "fn",
+"name": "new",
+"owner": "SubclassingAdapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_windows::subclassing_adapter::new"
+},
+{
+"file": "subclass.rs",
+"kind": "fn",
+"name": "update_if_active",
+"owner": "SubclassingAdapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "SubclassingAdapter.update_if_active"
+},
+{
+"file": "window_handle.rs",
+"kind": "struct",
+"name": "WindowHandle",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "N",
+"c3": ""
+}
+],
+"accesskit_unix": [
+{
+"file": "adapter.rs",
+"kind": "struct",
+"name": "Adapter",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "new",
+"owner": "Adapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::adapter::new"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "set_root_window_bounds",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.set_root_window_bounds"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_if_active",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_if_active"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_window_focus_state",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_window_focus_state"
+},
+{
+"file": "atspi/interfaces/accessible.rs",
+"kind": "fn",
+"name": "new",
+"owner": "NodeAccessibleInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::node_accessible_interface::new"
+},
+{
+"file": "atspi/interfaces/accessible.rs",
+"kind": "fn",
+"name": "new",
+"owner": "RootAccessibleInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::root_accessible_interface::new"
+},
+{
+"file": "atspi/interfaces/action.rs",
+"kind": "fn",
+"name": "new",
+"owner": "ActionInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::action_interface::new"
+},
+{
+"file": "atspi/interfaces/cache.rs",
+"kind": "fn",
+"name": "new",
+"owner": "CacheInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::cache_interface::new"
+},
+{
+"file": "atspi/interfaces/component.rs",
+"kind": "fn",
+"name": "new",
+"owner": "ComponentInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::component_interface::new"
+},
+{
+"file": "atspi/interfaces/document.rs",
+"kind": "fn",
+"name": "new",
+"owner": "DocumentInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::document_interface::new"
+},
+{
+"file": "atspi/interfaces/editable_text.rs",
+"kind": "fn",
+"name": "new",
+"owner": "EditableTextInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::editable_text_interface::new"
+},
+{
+"file": "atspi/interfaces/hyperlink.rs",
+"kind": "fn",
+"name": "new",
+"owner": "HyperlinkInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::hyperlink_interface::new"
+},
+{
+"file": "atspi/interfaces/image.rs",
+"kind": "fn",
+"name": "new",
+"owner": "ImageInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::image_interface::new"
+},
+{
+"file": "atspi/interfaces/selection.rs",
+"kind": "fn",
+"name": "new",
+"owner": "SelectionInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::selection_interface::new"
+},
+{
+"file": "atspi/interfaces/text.rs",
+"kind": "fn",
+"name": "new",
+"owner": "TextInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::text_interface::new"
+},
+{
+"file": "atspi/interfaces/value.rs",
+"kind": "fn",
+"name": "new",
+"owner": "ValueInterface",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_unix::value_interface::new"
+}
+],
+"accesskit_atspi_common": [
+{
+"file": "action.rs",
+"kind": "struct",
+"name": "Action",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Action"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "next_adapter_id",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "free accesskit_atspi_common"
+},
+{
+"file": "adapter.rs",
+"kind": "struct",
+"name": "Adapter",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "new",
+"owner": "Adapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::adapter::new"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "with_id",
+"owner": "Adapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::adapter::with_id"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "with_wrapped_action_handler",
+"owner": "Adapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::adapter::with_wrapped_action_handler"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "platform_node",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.platform_node"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "root_id",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.root_id"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "platform_root",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.platform_root"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "set_root_window_bounds",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.set_root_window_bounds"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_window_focus_state",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_window_focus_state"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "id",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.id"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "is_window_focused",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.is_window_focused"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "root_window_bounds",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.root_window_bounds"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "wrapped_action_handler",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.wrapped_action_handler"
+},
+{
+"file": "callback.rs",
+"kind": "trait",
+"name": "AdapterCallback",
+"owner": null,
+"selfp": false,
+"tfns": [
+"register_interfaces",
+"unregister_interfaces",
+"emit_event"
+],
+"inline_private": false,
+"st": "Y",
+"c3": "AdapterCallback"
+},
+{
+"file": "context.rs",
+"kind": "trait",
+"name": "ActionHandlerNoMut",
+"owner": null,
+"selfp": false,
+"tfns": [
+"do_action"
+],
+"inline_private": false,
+"st": "Y",
+"c3": "ActionHandlerNoMut"
+},
+{
+"file": "context.rs",
+"kind": "struct",
+"name": "ActionHandlerWrapper",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "ActionHandlerWrapper"
+},
+{
+"file": "context.rs",
+"kind": "fn",
+"name": "new",
+"owner": "ActionHandlerWrapper",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::action_handler_wrapper::new"
+},
+{
+"file": "context.rs",
+"kind": "fn",
+"name": "do_action",
+"owner": "Context",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Context.do_action"
+},
+{
+"file": "context.rs",
+"kind": "struct",
+"name": "AppContext",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "AppContext"
+},
+{
+"file": "context.rs",
+"kind": "fn",
+"name": "new",
+"owner": "AppContext",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::app_context::new"
+},
+{
+"file": "error.rs",
+"kind": "enum",
+"name": "Error",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Error"
+},
+{
+"file": "error.rs",
+"kind": "type",
+"name": "Result",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "N",
+"c3": ""
+},
+{
+"file": "events.rs",
+"kind": "enum",
+"name": "Event",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Event"
+},
+{
+"file": "events.rs",
+"kind": "enum",
+"name": "CacheEvent",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "CacheEvent"
+},
+{
+"file": "events.rs",
+"kind": "enum",
+"name": "Property",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Property"
+},
+{
+"file": "events.rs",
+"kind": "enum",
+"name": "ObjectEvent",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "ObjectEvent"
+},
+{
+"file": "events.rs",
+"kind": "enum",
+"name": "WindowEvent",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "WindowEvent"
+},
+{
+"file": "events.rs",
+"kind": "enum",
+"name": "DocumentEvent",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "DocumentEvent"
+},
+{
+"file": "node.rs",
+"kind": "struct",
+"name": "PlatformNode",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "name",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.name"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "description",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.description"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "relative",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.relative"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "root",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.root"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "toolkit_name",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.toolkit_name"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "toolkit_version",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.toolkit_version"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "parent",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.parent"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "child_count",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.child_count"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "adapter_id",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.adapter_id"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "id",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.id"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "accessible_id",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.accessible_id"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "child_at_index",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.child_at_index"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "map_children",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.map_children"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "index_in_parent",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.index_in_parent"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "cache_node",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.cache_node"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "relation_set",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.relation_set"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "role",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.role"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "localized_role_name",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.localized_role_name"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "state",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.state"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "attributes",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.attributes"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_action",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_action"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_component",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_component"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_document",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_document"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "document_attributes",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.document_attributes"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "document_attribute_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.document_attribute_value"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_editable_text",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_editable_text"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_hyperlink",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_hyperlink"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_image",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_image"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_selection",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_selection"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_text",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_text"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "supports_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.supports_value"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "interfaces",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.interfaces"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "n_actions",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.n_actions"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "action_name",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.action_name"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "actions",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.actions"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "do_action",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.do_action"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "contains",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.contains"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "accessible_at_point",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.accessible_at_point"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "extents",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.extents"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "layer",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.layer"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "grab_focus",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.grab_focus"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "scroll_to",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.scroll_to"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "scroll_to_point",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.scroll_to_point"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "set_text_contents",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.set_text_contents"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "n_anchors",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.n_anchors"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "hyperlink_start_index",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.hyperlink_start_index"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "hyperlink_end_index",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.hyperlink_end_index"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "hyperlink_object",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.hyperlink_object"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "uri",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.uri"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "hyperlink_is_valid",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.hyperlink_is_valid"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "image_description",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.image_description"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "image_extents",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.image_extents"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "image_position",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.image_position"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "image_size",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.image_size"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "n_selected_children",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.n_selected_children"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "selected_child",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.selected_child"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "select_child",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.select_child"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "deselect_selected_child",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.deselect_selected_child"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "is_child_selected",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.is_child_selected"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "select_all",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.select_all"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "clear_selection",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.clear_selection"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "deselect_child",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.deselect_child"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "character_count",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.character_count"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "caret_offset",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.caret_offset"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "string_at_offset",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.string_at_offset"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "text",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.text"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "set_caret_offset",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.set_caret_offset"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "text_attribute_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.text_attribute_value"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "text_attributes",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.text_attributes"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "default_text_attributes",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.default_text_attributes"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "character_extents",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.character_extents"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "offset_at_point",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.offset_at_point"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "n_selections",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.n_selections"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "selection",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.selection"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "add_selection",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.add_selection"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "remove_selection",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.remove_selection"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "set_selection",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.set_selection"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "range_extents",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.range_extents"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "text_attribute_run",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.text_attribute_run"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "scroll_substring_to",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.scroll_substring_to"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "scroll_substring_to_point",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.scroll_substring_to_point"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "minimum_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.minimum_value"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "maximum_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.maximum_value"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "minimum_increment",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.minimum_increment"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "current_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.current_value"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "set_current_value",
+"owner": "PlatformNode",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformNode.set_current_value"
+},
+{
+"file": "node.rs",
+"kind": "struct",
+"name": "PlatformRoot",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "new",
+"owner": "PlatformRoot",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::platform_root::new"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "name",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.name"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "description",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.description"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "child_count",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.child_count"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "interfaces",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.interfaces"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "role",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.role"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "index_in_parent",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.index_in_parent"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "state",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.state"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "child_at_index",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.child_at_index"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "child_id_at_index",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.child_id_at_index"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "map_children",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.map_children"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "map_child_ids",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.map_child_ids"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "toolkit_name",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.toolkit_name"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "toolkit_version",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.toolkit_version"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "id",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.id"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "set_id",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.set_id"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "map_descendants",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.map_descendants"
+},
+{
+"file": "node.rs",
+"kind": "fn",
+"name": "map_descendant_cache_nodes",
+"owner": "PlatformRoot",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "PlatformRoot.map_descendant_cache_nodes"
+},
+{
+"file": "node.rs",
+"kind": "enum",
+"name": "NodeIdOrRoot",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "NodeIdOrRoot"
+},
+{
+"file": "node.rs",
+"kind": "struct",
+"name": "CacheNode",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "CacheNode"
+},
+{
+"file": "rect.rs",
+"kind": "struct",
+"name": "Rect",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Rect"
+},
+{
+"file": "rect.rs",
+"kind": "const",
+"name": "INVALID",
+"owner": "Rect",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "INVALID"
+},
+{
+"file": "simplified.rs",
+"kind": "enum",
+"name": "Accessible",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "role",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.role"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "localized_role_name",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.localized_role_name"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "name",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.name"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "description",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.description"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "state",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.state"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "attributes",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.attributes"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "parent",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.parent"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "index_in_parent",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.index_in_parent"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "child_count",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.child_count"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "accessible_id",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.accessible_id"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "child_at_index",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.child_at_index"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "map_children",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.map_children"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "relation_set",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.relation_set"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "application",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.application"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "toolkit_name",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.toolkit_name"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "toolkit_version",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.toolkit_version"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_action",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_action"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "n_actions",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.n_actions"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "action_name",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.action_name"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "do_action",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.do_action"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_component",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_component"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "contains",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.contains"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "accessible_at_point",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.accessible_at_point"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "extents",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.extents"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "layer",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.layer"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "grab_focus",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.grab_focus"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "scroll_to",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.scroll_to"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "scroll_to_point",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.scroll_to_point"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_document",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_document"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "document_attributes",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.document_attributes"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "document_attribute_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.document_attribute_value"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_editable_text",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_editable_text"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "set_text_contents",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.set_text_contents"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_hyperlink",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_hyperlink"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "n_anchors",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.n_anchors"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "hyperlink_start_index",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.hyperlink_start_index"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "hyperlink_end_index",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.hyperlink_end_index"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "hyperlink_object",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.hyperlink_object"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "uri",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.uri"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "hyperlink_is_valid",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.hyperlink_is_valid"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_image",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_image"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "image_description",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.image_description"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "image_extents",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.image_extents"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "image_position",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.image_position"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "image_size",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.image_size"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_selection",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_selection"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "n_selected_children",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.n_selected_children"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "selected_child",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.selected_child"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "select_child",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.select_child"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "deselect_selected_child",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.deselect_selected_child"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "is_child_selected",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.is_child_selected"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "select_all",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.select_all"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "clear_selection",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.clear_selection"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "deselect_child",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.deselect_child"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_text",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_text"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "character_count",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.character_count"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "caret_offset",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.caret_offset"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "string_at_offset",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.string_at_offset"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "text",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.text"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "set_caret_offset",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.set_caret_offset"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "text_attribute_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.text_attribute_value"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "text_attributes",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.text_attributes"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "default_text_attributes",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.default_text_attributes"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "character_extents",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.character_extents"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "offset_at_point",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.offset_at_point"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "n_selections",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.n_selections"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "selection",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.selection"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "add_selection",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.add_selection"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "remove_selection",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.remove_selection"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "set_selection",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.set_selection"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "range_extents",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.range_extents"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "text_attribute_run",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.text_attribute_run"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "scroll_substring_to",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.scroll_substring_to"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "scroll_substring_to_point",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.scroll_substring_to_point"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "supports_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.supports_value"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "minimum_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.minimum_value"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "maximum_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.maximum_value"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "minimum_increment",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.minimum_increment"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "current_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.current_value"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "set_current_value",
+"owner": "Accessible",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Accessible.set_current_value"
+},
+{
+"file": "simplified.rs",
+"kind": "struct",
+"name": "Cache",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Cache"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "new",
+"owner": "Cache",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::simplified::cache::new"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "items",
+"owner": "Cache",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Cache.items"
+},
+{
+"file": "simplified.rs",
+"kind": "enum",
+"name": "EventData",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "EventData"
+},
+{
+"file": "simplified.rs",
+"kind": "struct",
+"name": "Event",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Event"
+},
+{
+"file": "simplified.rs",
+"kind": "fn",
+"name": "new",
+"owner": "Event",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::simplified::event::new"
+},
+{
+"file": "util.rs",
+"kind": "struct",
+"name": "WindowBounds",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "WindowBounds"
+},
+{
+"file": "util.rs",
+"kind": "fn",
+"name": "new",
+"owner": "WindowBounds",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_atspi_common::window_bounds::new"
+}
+],
+"accesskit_macos": [
+{
+"file": "adapter.rs",
+"kind": "struct",
+"name": "Adapter",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "new",
+"owner": "Adapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_macos::adapter::new"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_if_active",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_if_active"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "update_view_focus_state",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.update_view_focus_state"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "view_children",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.view_children"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "focus",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.focus"
+},
+{
+"file": "adapter.rs",
+"kind": "fn",
+"name": "hit_test",
+"owner": "Adapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "Adapter.hit_test"
+},
+{
+"file": "event.rs",
+"kind": "struct",
+"name": "QueuedEvents",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "QueuedEvents"
+},
+{
+"file": "event.rs",
+"kind": "fn",
+"name": "raise",
+"owner": "QueuedEvents",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "QueuedEvents.raise"
+},
+{
+"file": "patch.rs",
+"kind": "fn",
+"name": "add_focus_forwarder_to_window_class",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "free accesskit_macos"
+},
+{
+"file": "subclass.rs",
+"kind": "struct",
+"name": "SubclassingAdapter",
+"owner": null,
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "SubclassingAdapter"
+},
+{
+"file": "subclass.rs",
+"kind": "fn",
+"name": "new",
+"owner": "SubclassingAdapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_macos::subclassing_adapter::new"
+},
+{
+"file": "subclass.rs",
+"kind": "fn",
+"name": "for_window",
+"owner": "SubclassingAdapter",
+"selfp": false,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "accesskit_macos::subclassing_adapter::for_window"
+},
+{
+"file": "subclass.rs",
+"kind": "fn",
+"name": "update_if_active",
+"owner": "SubclassingAdapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "SubclassingAdapter.update_if_active"
+},
+{
+"file": "subclass.rs",
+"kind": "fn",
+"name": "update_view_focus_state",
+"owner": "SubclassingAdapter",
+"selfp": true,
+"tfns": [],
+"inline_private": false,
+"st": "Y",
+"c3": "SubclassingAdapter.update_view_focus_state"
 }
 ]
 }

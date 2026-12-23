@@ -733,3 +733,19 @@ fn void graph_builder_defaults() @test
 	Node n = node::from_id(node_id::from_u64(3)).inputs(2).outputs(1).flow(TOP_DOWN);
 	assert(n.inputs_ == 2 && n.outputs_ == 1 && n.flow_ == TOP_DOWN && n.socket_radius_ == 3.0f);
 }
+
+// ----------------------------------------------------------------------------
+// node.rs: NodeResponse::inner / inner_mut
+
+fn void node_response_inner_mut_replaces_the_inner_value() @test
+{
+	int first = 1;
+	int second = 2;
+	NodeResponse r;
+	r.response_.inner = &first;
+	assert(r.inner() == &first);
+	*r.inner_mut() = &second;
+	assert(r.inner() == &second && r.into_inner().inner == &second);
+	*(int*)*r.inner_mut() = 7;
+	assert(second == 7);
+}

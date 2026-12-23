@@ -38,7 +38,12 @@ the existing code and update this file.
 * **Builder fields vs. builder methods:** when a Rust builder method has the same name as the field it sets, the field
   gets a trailing underscore and the method keeps the Rust name:
   `PopupAnchor anchor_;` + `fn Popup Popup.anchor(self, PopupAnchor a)`.
-* **Getters that would clash with a field** are named `get_x()` (`Popup.get_ctx()`).
+* **Getters that would clash with a field** keep the Rust name, and the field gets the trailing underscore instead
+  (c3c rejects a method named like a field): `Rect rect_;` + `fn Rect LeafNode.rect(&self)`, as in
+  `LeafNode.rect()` / `tabs()`, `SplitNode.rect()`, `WindowState.dragged()` (egui_dock) and the accesskit_consumer
+  getters (`NodeRef.id()`). Do this for new code and when touching such a getter. Older egui code still has
+  `get_x()` getters next to a public field of the Rust name (`Ui.get_ctx()`, `Popup.get_ctx()`, the getters in
+  `src/egui/field_getters.c3`); they stay until they are migrated, so don't add new `get_x()` getters.
 * Indent with tabs; opening braces of top-level declarations go on their own line, matching the existing sources.
 
 ---

@@ -191,7 +191,7 @@ fn void doc_tree_root_node() @test
 	assert(root_node.tabs()!!.len == 1 && root_node.tabs()!![0] == "single tab");
 
 	LeafNode{String}* root_as_leaf = dock.main_surface_mut().root_node_mut()!!.get_leaf_mut()!!;
-	root_as_leaf.tabs.push("partner tab");
+	root_as_leaf.tabs_.push("partner tab");
 	String[] tabs = root_node.tabs()!!;
 	assert(tabs.len == 2 && tabs[0] == "single tab" && tabs[1] == "partner tab");
 }
@@ -318,7 +318,7 @@ fn void leaf_tab_operations() @test
 	assert(leaf.remove_tab(0)!! == 1);
 	assert(leaf.active == 1 && leaf.len() == 2);
 	leaf.insert_tab(0, 9);
-	assert(leaf.active == 0 && *leaf.tab_at(0) == 9 && leaf.get_tabs() == (int[]){ 9, 2, 3 });
+	assert(leaf.active == 0 && *leaf.tab_at(0) == 9 && leaf.tabs() == (int[]){ 9, 2, 3 });
 	leaf.append_tab(4);
 	assert(leaf.active == 3);
 	assert(!@ok(leaf.remove_tab(10)));
@@ -542,7 +542,7 @@ fn void assert_same_dock(DockState{OverlayTab}* a, DockState{OverlayTab}* b)
 			switch (na.kind)
 			{
 				case LEAF:
-					assert(na.leaf_.get_tabs() == nb.leaf_.get_tabs());
+					assert(na.leaf_.tabs() == nb.leaf_.tabs());
 					assert(na.leaf_.active == nb.leaf_.active && na.leaf_.scroll == nb.leaf_.scroll);
 					assert(na.leaf_.collapsed == nb.leaf_.collapsed && na.leaf_.tab_bar_hidden == nb.leaf_.tab_bar_hidden);
 				case HORIZONTAL:
@@ -957,14 +957,14 @@ fn void move_leaf_merges_into_a_tab_bar() @test
 	// Insert before tab 1 of the main leaf: [0 2 3 1], the moved active tab 3 active.
 	dock.move_leaf({ w, 0 }, tab_destination::node({ 0, 0 }, tab_insert::insert(1)));
 	LeafNode{int}* leaf = &dock.main_surface().node_at(0).leaf_;
-	assert(leaf.get_tabs() == (int[]){ 0, 2, 3, 1 } && leaf.active == 2, "merged: active %d", leaf.active);
+	assert(leaf.tabs() == (int[]){ 0, 2, 3, 1 } && leaf.active == 2, "merged: active %d", leaf.active);
 	assert(!dock.is_surface_valid(w));
 
 	// Appending a leaf of another window: at the end.
 	SurfaceIndex w2 = dock.add_window({ 4, 5 });
 	dock.move_leaf({ w2, 0 }, tab_destination::node({ 0, 0 }, tab_insert::append()));
 	leaf = &dock.main_surface().node_at(0).leaf_;
-	assert(leaf.get_tabs() == (int[]){ 0, 2, 3, 1, 4, 5 } && leaf.active == 4, "appended, its first tab active");
+	assert(leaf.tabs() == (int[]){ 0, 2, 3, 1, 4, 5 } && leaf.active == 4, "appended, its first tab active");
 	assert(dock.valid_surface_indices().len == 1);
 }
 
@@ -1014,4 +1014,34 @@ fn void move_leaf_beside_the_central_node_only() @test
 	Tree{int}* tree = dock.main_surface();
 	assert(tree.node_at(1).iter_tabs() == (int[]){ 1, 2 } && tree.is_central(2) && tree.node_at(2).tabs_count() == 0);
 	assert(tree.node_at(0).split_.fraction == egui_dock::CENTRAL_SPLIT_FRACTION && !dock.is_surface_valid(w));
+}
+
+fn void leaf_split_and_window_state_getters_keep_the_rust_names() @test
+{
+	DockState{int} dock = dock_state::new{int}(mem, { 7, 8 });
+	defer dock.free();
+	LeafNode{int}* leaf = &dock.main_surface().node_at(0).leaf_;
+	Rect r = rect::from_min_size({ 1, 2 }, { 30, 40 });
+	leaf.set_rect(r);
+	assert(leaf.rect().eq(r) && dock.main_surface().node_at(0).rect()!!.eq(r));
+	assert(leaf.tabs() == (int[]){ 7, 8 } && leaf.tabs_mut().len == 2);
+	SplitNode split;
+	split.set_rect(r);
+	assert(split.rect().eq(r));
+	egui_dock::WindowState ws;
+	assert(!ws.dragged() && ws.rect().eq(rect::NOTHING));
+	ws.dragged_ = true;
+	assert(ws.dragged());
+}
+
+fn void error_is_the_rust_dock_error_faults() @test
+{
+	DockState{int} dock = dock_state::new{int}(mem, { 7 });
+	defer dock.free();
+	LeafNode{int}* leaf = &dock.main_surface().node_at(0).leaf_;
+	egui_dock::Error err = @catch(leaf.set_active_tab(5));
+	assert(err == egui_dock::INVALID_TAB);
+	assert(egui_dock::error_to_string(err)!! == "Invalid tab that does not exist in the node");
+	assert(egui_dock::error_to_string(egui_dock::NON_LEAF_NODE)!! == "The node exists but is not a leaf");
+	assert(@catch(egui_dock::error_to_string(egui_dock::NOT_FOUND)) == egui_dock::NOT_FOUND);
 }

@@ -18,8 +18,8 @@ struct WindowState
 	<* The `Rect` that this window was last taking up (`has_screen_rect`). *>
 	bool has_screen_rect;
 	Rect screen_rect;
-	<* Was this window dragged in the last frame? *>
-	bool dragged;
+	<* Was this window dragged in the last frame? (Rust: the private field `dragged`; read it with `dragged()`.) *>
+	bool dragged_;
 	<* The next position this window should be set to next frame (`has_next_position`). *>
 	bool has_next_position;
 	Pos2 next_position_;
@@ -58,7 +58,7 @@ fn WindowState* WindowState.set_size(&self, Vec2 size)
 fn Rect WindowState.rect(&self) => self.has_screen_rect ? self.screen_rect : rect::NOTHING;
 
 <* Returns if this window is currently being dragged or not. *>
-fn bool WindowState.get_dragged(&self) => self.dragged;
+fn bool WindowState.dragged(&self) => self.dragged_;
 
 <* Set the height of this window when it is expanded (Rust: `pub(crate)`). *>
 fn WindowState* WindowState.set_expanded_height(&self, float height)

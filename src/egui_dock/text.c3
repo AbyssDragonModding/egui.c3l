@@ -177,11 +177,11 @@ fn String DockState.to_text(&self, Allocator allocator, TabWriteFn write_tab = n
 				case LEAF:
 					LeafNode* leaf = &node.leaf_;
 					out.appendf("node %d leaf active=%d scroll=%.9g collapsed=%d tab_bar_hidden=%d tabs=%d", index,
-						(sz)leaf.active, leaf.scroll, leaf.collapsed ? 1 : 0, leaf.tab_bar_hidden ? 1 : 0, leaf.tabs.len());
+						(sz)leaf.active, leaf.scroll, leaf.collapsed ? 1 : 0, leaf.tab_bar_hidden ? 1 : 0, leaf.tabs_.len());
 					// C3 extension, only written for the central node (older readers ignore unknown keys).
 					if (leaf.central) out.append(" central=1");
 					out.append("\n");
-					foreach (&tab : leaf.tabs)
+					foreach (&tab : leaf.tabs_)
 					{
 						tab_text.clear();
 						if (write_tab)
@@ -415,7 +415,7 @@ fn DockState? from_text(Allocator allocator, String text, TabReadFn read_tab = n
 					tab = read_default_tab(allocator, scratch.str_view())!;
 				$endif
 			}
-			leaf.tabs.push(tab);
+			leaf.tabs_.push(tab);
 			tabs_left--;
 			continue;
 		}

@@ -761,7 +761,7 @@ fn void overlay_window_drag_merges_into_another_window() @test
 		o.drag(o.window_tab_bar(0), o.window_tab_bar(1));
 		assert(!o.app.dock.is_surface_valid(w0), "the dragged window is gone");
 		LeafNode{int}* leaf = o.app.dock.leaf({ w1, 0 })!!;
-		assert(leaf.get_tabs() == (int[]){ 1, 0 } && leaf.active == 1, "the tabs merged, the dropped one active");
+		assert(leaf.tabs() == (int[]){ 1, 0 } && leaf.active == 1, "the tabs merged, the dropped one active");
 		assert(o.app.dock.main_surface().num_tabs() == 0);
 	};
 }
