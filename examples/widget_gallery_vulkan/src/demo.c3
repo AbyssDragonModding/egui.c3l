@@ -130,6 +130,7 @@ struct GalleryState
 	float slider_trailing;
 	float slider_handle;
 	float slider_prefix;
+	float[3] slider_fill;  // the fill-width sliders (C3 extension)
 	double range_low;
 	double range_high;
 	int range_int_low;
@@ -223,6 +224,7 @@ fn void GalleryState.init(&self, Allocator allocator)
 		.slider_trailing = 0.7f,
 		.slider_handle = 3.0f,
 		.slider_prefix = 9.99f,
+		.slider_fill = { 35.0f, 0.6f, 128.0f },
 		.range_low = 20.0,
 		.range_high = 60.0,
 		.range_int_low = 2,
@@ -708,6 +710,24 @@ fn void GalleryState.values_ui(&self, Ui* ui)
 		ui.add(&&slider::new(&s.slider_vertical, 0.0f, 1.0f).vertical().text("vertical"));
 		ui.add(&&slider::new(&s.slider_trailing, 0.0f, 1.0f).vertical().trailing_fill(true));
 		ui.add(&&slider::new(&s.slider_i, -10, 10).orientation(VERTICAL));
+	}, self);
+	ui.separator();
+
+	// C3 extension: the whole slider (rail, value box and text) fits the width it is given; the value box is laid
+	// out first at its real size and the rail gets the rest.
+	ui.label("Fill-width sliders (C3 extension):");
+	ui.add(&&slider::new(&self.slider_fill[0], 0.0f, 100.0f).suffix(" %").text("fill_width").fill_width());
+	ui.add(&&slider::new(&self.slider_fill[0], 0.0f, 100.0f).suffix(" %").text("desired_width(320)").desired_width(320));
+	ui.label("In a settings form: a CssGrid with a fr(1) column, so the sliders follow the page width:");
+	Track[2] columns = { track::auto(), track::fr(1) };
+	css_grid::new().columns(&columns).gap2({ 12, 4 }).align_items(CENTER).id_salt("fill_sliders").show(ui, fn (GridUi* g, void* user) {
+		GalleryState* s = user;
+		g.add(grid_item::new(), &&label::new("Volume"));
+		g.add(grid_item::new(), &&slider::new(&s.slider_fill[0], 0.0f, 100.0f).suffix(" %").fill_width());
+		g.add(grid_item::new(), &&label::new("Opacity"));
+		g.add(grid_item::new(), &&slider::new(&s.slider_fill[1], 0.0f, 1.0f).fixed_decimals(2).fill_width());
+		g.add(grid_item::new(), &&label::new("Buffer size"));
+		g.add(grid_item::new(), &&slider::new(&s.slider_fill[2], 16.0f, 4096.0f).logarithmic(true).integer().suffix(" KiB").min_rail_length(60).fill_width());
 	}, self);
 	ui.separator();
 
