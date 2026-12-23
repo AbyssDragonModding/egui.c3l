@@ -6,7 +6,13 @@
  dock to make it a floating window. Drag the lines between panes to resize them; right-click a tab for its menu.
  The layout is saved on exit and restored on the next start (eframe storage).
 
-   c3c run    (from this folder; needs VULKAN_SDK set)
+ "Windows can leave the main window" (on the Info tab, or `--windows-leave-bounds`) turns on
+ `DockArea.windows_leave_bounds` (a C3 extension): a floating window dragged past the edge of the main window becomes
+ an OS window of its own (eframe shows immediate viewports as real windows with the Vulkan renderer), which you move
+ and resize like the egui window, drag back in to embed it again, or dock by dragging it over the dock.
+
+   c3c run                                   (from this folder; needs VULKAN_SDK set)
+   c3c run -- --windows-leave-bounds         (start with the option on)
 *>
 module dock_vulkan;
 import egui, ecolor, epaint, eframe, egui_dock, egui_dock::dock_state;
@@ -99,6 +105,8 @@ struct DemoViewer (TabViewer{DemoTab})
 	int counter;
 	float value;
 	DString notes;
+	<* `DockArea.windows_leave_bounds`: floating windows can leave the main window (the Info tab's checkbox). *>
+	bool windows_leave_bounds;
 }
 
 fn Id DemoViewer.id(&self, DemoTab* tab) @dynamic => egui::id::from_int((ulong)tab.ordinal + 1);
@@ -117,6 +125,8 @@ fn void DemoViewer.ui(&self, Ui* ui, DemoTab* tab) @dynamic
 				tui.label("  outside the dock to float it.");
 				tui.add_space(6);
 				tui.@with_class("muted"; Ui* m) { m.label("Drag a floating window by its header to dock it again."); };
+					tui.add_space(6);
+					tui.checkbox(&self.windows_leave_bounds, "Windows can leave the main window");
 			case WIDGETS:
 				if (tui.button("Click me").clicked()) self.counter++;
 				tui.labelf("Clicked %d times", self.counter);
@@ -146,7 +156,10 @@ fn void MyEguiApp.ui(&self, Ui* ui, eframe::Frame* frame) @dynamic
 {
 	eframe::custom_frame::new(TITLE).show(ui.ctx, fn (Ui* ui, void* user) {
 		MyEguiApp* app = user;
-		dock_area::new{DemoTab}(&app.dock).style(app.dock_style).show_inside(ui, &app.viewer);
+		dock_area::new{DemoTab}(&app.dock)
+			.style(app.dock_style)
+			.windows_leave_bounds(app.viewer.windows_leave_bounds)
+			.show_inside(ui, &app.viewer);
 	}, self);
 }
 
@@ -178,10 +191,14 @@ fn DockState{DemoTab} default_layout(Allocator allocator)
 	return dock;
 }
 
-<* Create the app (Rust: `MyEguiApp::new(cc)`), restoring the saved layout if there is one. *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
+<*
+ Create the app (Rust: `MyEguiApp::new(cc)`), restoring the saved layout if there is one; `windows_leave_bounds`
+ starts with the "Windows can leave the main window" option on.
+*>
+fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc, bool windows_leave_bounds = false)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, { .allocator = allocator, .viewer.value = 50.0f });
+	app.viewer.windows_leave_bounds = windows_leave_bounds;
 	app.viewer.notes.init(allocator);
 	StyleParseError err;
 	if (try sheet = style_sheet::parse(allocator, dock_vulkan::STYLE, &err))
@@ -212,8 +229,12 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
 module dock_vulkan;
 import std::io, eframe, eframe::native_options;
 
-fn int main() @winmain
+<* `--windows-leave-bounds` on the command line (read by the AppCreator). *>
+bool start_windows_leave_bounds;
+
+fn int main(String[] args) @winmain
 {
+	foreach (arg : args) if (arg == "--windows-leave-bounds") start_windows_leave_bounds = true;
 	eframe::NativeOptions native_options = native_options::default_();
 	native_options.viewport = native_options.viewport
 		.with_inner_size({ 720, 480 })
@@ -223,7 +244,7 @@ fn int main() @winmain
 	native_options.renderer = VULKAN;
 	native_options.renderer_fallback = false;   // Vulkan only
 	if (catch err = eframe::run_native(TITLE, native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc, dock_vulkan::start_windows_leave_bounds)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

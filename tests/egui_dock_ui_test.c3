@@ -323,6 +323,8 @@ struct Overlay
 	bool central;
 	<* Show with `DockArea.window_drag_docks(true)`. *>
 	bool window_drag;
+	<* Show with `DockArea.windows_movable(false)` (C3 extension). *>
+	bool windows_locked;
 }
 
 fn void Overlay.init(&self, DockState{int} dock)
@@ -352,6 +354,7 @@ fn void overlay_frame(Context* ctx, void* user)
 		.pointer_pass_through(true)
 		.central_pass_through(o.central)
 		.window_drag_docks(o.window_drag)
+		.windows_movable(!o.windows_locked)
 		.show(ctx, &o.app.viewer);
 }
 
@@ -782,6 +785,24 @@ fn void overlay_window_drag_to_empty_space_moves_it() @test
 		assert(o.app.dock.main_surface().num_tabs() == 0);
 		Rect after = o.app.dock.get_window_state(w)!!.rect();
 		assert(after.min.x < before.min.x - 300 && after.min.y < before.min.y - 300, "the window moved: %s -> %s", before, after);
+	};
+}
+
+<* C3 extension: with `DockArea.windows_movable(false)` a floating window stays put when its tab bar is dragged. *>
+fn void overlay_windows_movable_false_keeps_windows_in_place() @test
+{
+	@pool()
+	{
+		Overlay o;
+		o.init_windows({ 0 }, { { 520, 380 } });
+		defer o.free();
+		o.windows_locked = true;
+		SurfaceIndex w = o.app.dock.find_tab(0)!!.surface;
+		Rect before = o.app.dock.get_window_state(w)!!.rect();
+		o.drag(o.window_tab_bar(0), { 120, 40 });
+		Rect after = o.app.dock.get_window_state(w)!!.rect();
+		assert(o.app.dock.find_tab(0)!!.surface == w, "still floating");
+		assert(after.min == before.min, "the window did not move: %s -> %s", before, after);
 	};
 }
 
