@@ -432,3 +432,118 @@ fn void style_ui_editors_run() @test
 	}, &s);
 	assert(s.animation_time > 0);
 }
+
+// ---------------------------------------------------------------------------
+// C3 extension: `Slider.fill_width` / `desired_width` (the whole widget, value box included, fits the space)
+
+struct FillSliderTest
+{
+	float value;
+	float width;        // `desired_width`; 0: `fill_width` inside a `cell` wide scope
+	float cell;
+	float font_size;    // 0: the default
+	String suffix;
+	bool with_text;
+	Rect widget;        // the whole widget (rail + value + text)
+	Rect rail;          // `response.rect`
+	Rect value_rect;    // where the value box went (the widget minus the rail)
+}
+
+fn void FillSliderTest.frame(&self, Context* ctx)
+{
+	panel::central().show(ctx, fn (Ui* ui, void* user) {
+		FillSliderTest* t = user;
+		if (t.font_size > 0) ui.style.text_styles[TextStyle.BODY.ordinal].size = t.font_size;
+		Rect cell = rect::from_min_size(ui.cursor().min, { t.width > 0 ? 800 : t.cell, 40 });
+		Ui child = ui.new_child_at(cell, layout::left_to_right(CENTER), "cell");
+		Slider s = slider::new(&t.value, 0.0f, 1000.0f).suffix(t.suffix).fixed_decimals(3);
+		if (t.with_text) s = s.text("A long slider label");
+		s = t.width > 0 ? s.desired_width(t.width) : s.fill_width();
+		Response r = child.add(&s);
+		t.widget = child.min_rect();
+		t.rail = r.rect;
+	}, self);
+}
+
+fn void slider_fill_width_case(float width, float cell, float font_size, String suffix, bool with_text)
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		FillSliderTest t = { .value = 512.25f, .width = width, .cell = cell, .font_size = font_size, .suffix = suffix, .with_text = with_text };
+		ContextFn f = fn (Context* ctx, void* user) { FillSliderTest* t = user; t.frame(ctx); };
+		for (int i = 0; i < 3; i++) h.frame(f, &t);
+		float want = width > 0 ? width : cell;
+		assert(math::abs(t.widget.width() - want) < 0.51f, "the widget is %f wide, asked for %f (rail %s)", t.widget.width(), want, t.rail);
+		assert(t.rail.width() >= h.ctx.style.spacing.interact_size.x - 0.01f, "rail %s", t.rail);
+		assert(t.rail.min.x <= t.widget.min.x + 0.01f, "the rail comes first: %s in %s", t.rail, t.widget);
+		// Stable: a later frame gives the same rects.
+		Rect before = t.widget;
+		h.frame(f, &t);
+		assert(t.widget.min == before.min && t.widget.max == before.max, "stable: %s -> %s", before, t.widget);
+	};
+}
+
+fn void slider_desired_width_includes_the_value_box() @test
+{
+	slider_fill_width_case(300, 0, 0, "", false);
+	slider_fill_width_case(300, 0, 0, " ms", true);
+}
+
+fn void slider_fill_width_fills_the_cell() @test
+{
+	slider_fill_width_case(0, 260, 0, "", false);
+	slider_fill_width_case(0, 420, 0, " units", true);
+	// Bigger text: the value box grows and the rail shrinks, the widget stays the cell's width.
+	slider_fill_width_case(0, 260, 17, " pt", false);
+	slider_fill_width_case(0, 260, 24, " pt", false);
+}
+
+fn void slider_fill_width_keeps_a_minimum_rail() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		FillSliderTest t = { .value = 1, .cell = 60, .suffix = " very long suffix" };
+		ContextFn f = fn (Context* ctx, void* user) { FillSliderTest* t = user; t.frame(ctx); };
+		for (int i = 0; i < 2; i++) h.frame(f, &t);
+		assert(math::abs(t.rail.width() - h.ctx.style.spacing.interact_size.x) < 0.01f, "the rail keeps its minimum: %s", t.rail);
+		assert(math::is_finite(t.widget.max.x), "finite: %s", t.widget);
+	};
+}
+
+struct FillWindowTest
+{
+	float value;
+	Rect window;
+}
+
+<* The overlay's case: a fill-width slider in a resizable window must not make the window grow frame after frame. *>
+fn void slider_fill_width_in_a_resizable_window_keeps_its_size() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		h.ctx.style.text_styles[TextStyle.BODY.ordinal].size = 17;
+		FillWindowTest t = { .value = 42 };
+		ContextFn f = fn (Context* ctx, void* user) {
+			FillWindowTest* t = user;
+			InnerResponse? r = window::new("Sliders").resizable(true).default_width(300).show(ctx, fn (Ui* ui, void* user) {
+				FillWindowTest* t = user;
+				for (int i = 0; i < 3; i++) ui.add(&&slider::new(&t.value, 0.0f, 100.0f).suffix(" %").fill_width());
+			}, t);
+			if (try r) t.window = r.response.rect;
+		};
+		h.frame(f, &t);
+		h.frame(f, &t);
+		Rect first = t.window;
+		for (int i = 0; i < 20; i++) h.frame(f, &t);
+		assert(math::abs(t.window.width() - first.width()) < 0.01f, "the window keeps its width: %s -> %s", first, t.window);
+	};
+}
