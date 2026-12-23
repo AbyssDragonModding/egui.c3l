@@ -97,14 +97,16 @@ struct Sim
 	ResizeDirection os_direction;
 }
 
-fn void Sim.init(&self, DockState{int} dock, bool leave = true, bool placed_by_system = false, bool report_positions = true)
+fn void Sim.init(&self, DockState{int} dock, bool leave = true, bool placed_by_system = false, bool report_positions = true,
+	bool renderer = true)
 {
 	*self = {};
 	self.placed_by_system = placed_by_system;
 	self.report_positions = report_positions;
 	self.ctx.init();
 	self.ctx.set_embed_viewports(false);
-	self.ctx.set_immediate_viewport_renderer(&sim_renderer, self);
+	// Without `renderer`, native viewports only arrive later (`Sim.add_renderer`), as on Wayland.
+	if (renderer) self.ctx.set_immediate_viewport_renderer(&sim_renderer, self);
 	self.raw.init(mem);
 	self.raw.screen_rect = rect::from_min_size({ 0, 0 }, ROOT_DESKTOP.size());
 	self.raw.pixels_per_point = 1.0f;
@@ -926,5 +928,75 @@ fn void without_placed_by_system_nothing_changes() @test
 		n.close_next = true;
 		s.frames(3);
 		assert(@catch(s.dock.find_tab(2)), "closed from the desktop: the window and its tab are closed");
+	};
+}
+
+<* The integration gets native viewports now (on Wayland, a few frames after start). *>
+fn void Sim.add_renderer(&self) => self.ctx.set_immediate_viewport_renderer(&sim_renderer, self);
+
+<*
+ C3: a saved native window loaded before native viewports are available (the integration only gets them a few frames
+ after start) waits embedded, is still saved as native, and goes native at its saved desktop rect once they are.
+*>
+fn void saved_native_window_waits_for_native_viewports() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.init(dock_with_window(&at), renderer: false);
+		defer s.free();
+		egui_dock::WindowState* ws = s.window_of(2);
+		assert(!ws.is_native() && ws.is_waiting_to_go_native(), "embedded while it waits");
+		assert(s.renderer_calls == 0);
+		assert(s.dock.to_text(tmem).contains(" native=1 desktop=1000,200,1250,380"), "still saved as native");
+
+		s.add_renderer();
+		s.frames(2);
+		ws = s.window_of(2);
+		assert(ws.is_native() && !ws.is_waiting_to_go_native(), "native again");
+		NativeSim* n = s.native(ws.viewport_id()!!);
+		assert(n && n.ran && near(n.rect.min, OUTSIDE.min) && near(n.rect.size(), OUTSIDE.size()), "at its saved place");
+	};
+}
+
+<* C3: a waiting native window moved by hand stays embedded where it was put when native viewports arrive. *>
+fn void waiting_native_window_moved_by_hand_stays_embedded() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.init(dock_with_window(&at), renderer: false);
+		defer s.free();
+		Pos2 from = s.tab_bar(2);
+		Pos2 to = s.raw.screen_rect.center();
+		s.drag_to(from, to);
+		s.drop();
+		egui_dock::WindowState* ws = s.window_of(2);
+		assert(!ws.is_native() && !ws.is_waiting_to_go_native(), "moved by hand: stays embedded");
+		Rect put = ws.rect();
+
+		s.add_renderer();
+		s.frames(3);
+		ws = s.window_of(2);
+		assert(!ws.is_native() && same_rect(ws.rect(), put), "still embedded where it was put");
+		assert(!s.dock.to_text(tmem).contains("native="));
+	};
+}
+
+<* C3: `set_embedded` on a waiting window keeps it embedded when native viewports arrive. *>
+fn void set_embedded_cancels_waiting() @test
+{
+	@pool()
+	{
+		Rect at = OUTSIDE;
+		Sim s;
+		s.init(dock_with_window(&at), renderer: false);
+		defer s.free();
+		s.window_of(2).set_embedded();
+		s.add_renderer();
+		s.frames(3);
+		assert(!s.window_of(2).is_native() && !s.window_of(2).is_waiting_to_go_native());
 	};
 }
