@@ -2,7 +2,7 @@ module egui_radial_menu_test;
 import egui, emath, epaint, ecolor, std::math @norecurse;
 
 // RadialMenu (a C3 extension, not in egui): opening, picking by angle, the dead zone, hold / click modes,
-// cancelling, disabled items, fitting on screen, nested pies, arrow keys and AccessKit.
+// cancelling, disabled items, fitting on screen, nested sections (outer rings), arrow keys and AccessKit.
 
 // ---------------------------------------------------------------------------
 // Harness
@@ -422,6 +422,14 @@ fn void radial_menu_center_shifted_near_edge() @test
 	};
 }
 
+<* The point at the middle of item `i` of the ring that the sections `path` open (full size, centred on `CENTER`). *>
+fn Pos2 at_ring_item(MenuTest* t, usz[] path, usz i, Pos2 c = CENTER)
+{
+	RadialMenuRing ring = t.menu.ring(t.items, path)!!;
+	float a = ring.mid_angle(i);
+	return c + (Vec2){ math::cos(a), math::sin(a) } * (0.5f * (ring.r_in + ring.r_out));
+}
+
 fn void radial_menu_nested_pie() @test
 {
 	@pool()
@@ -433,31 +441,340 @@ fn void radial_menu_nested_pie() @test
 		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
 		open_click_menu(&h, &t);
 		h.click(&t, at_item(1, 4));
-		assert(t.picks == 0 && t.r.is_open && t.r.depth == 1, "the sub-pie is open");
-		// A click in the dead zone goes back up.
+		assert(t.picks == 0 && t.r.is_open && t.r.depth == 1, "the outer ring is open");
+		assert(t.r.open_path().len == 1 && t.r.open_path()[0] == 1);
+		// A click in the dead zone goes back down a ring.
 		h.click(&t, CENTER);
 		assert(t.r.is_open && t.r.depth == 0 && t.cancels == 0);
 		h.click(&t, at_item(1, 4));
 		assert(t.r.depth == 1);
-		h.move_to(at_item(1, 2));
+		h.move_to(at_ring_item(&t, { 1 }, 1));
 		h.frame(&t);
-		assert(t.r.hovered()!! == 1);
-		h.click(&t, at_item(1, 2));
+		assert(t.r.hovered()!! == 1 && t.r.hovered_depth == 1 && t.r.depth == 1);
+		h.click(&t, at_ring_item(&t, { 1 }, 1));
 		assert(t.picks == 1 && t.last_path_len == 2 && t.last_path[0] == 1 && t.last_path[1] == 1,
 		       "path len %d", t.last_path_len);
 		assert(!t.r.is_open);
 
-		// Releasing a hold over a parent opens its pie in click mode.
+		// Releasing a hold over a section keeps its ring open, in click mode.
 		t.menu = t.menu.open_on_secondary_press();
 		h.press(CENTER, SECONDARY);
 		h.frame(&t);
 		h.move_to(at_item(1, 4));
 		h.frame(&t);
+		assert(t.r.depth == 1, "hovering a section opens its ring");
 		h.release(at_item(1, 4), SECONDARY);
 		h.frame(&t);
 		assert(t.r.is_open && t.r.depth == 1 && t.picks == 1);
-		h.click(&t, at_item(0, 2));
+		h.click(&t, at_ring_item(&t, { 1 }, 0));
 		assert(t.picks == 2 && t.last_path[0] == 1 && t.last_path[1] == 0);
+	};
+}
+
+// ---------------------------------------------------------------------------
+// Nested sections (outer rings)
+
+RadialMenuItem[3] polygon_items = { { .label = "Triangle" }, { .label = "Pentagon" }, { .label = "Hexagon" } };
+RadialMenuItem[2] too_deep_items = { { .label = "Deeper" }, { .label = "Deepest" } };
+RadialMenuItem[3] level2_items;
+RadialMenuItem[5] level1_items;
+
+<* Root: Cut, Shapes (a section), Copy. Shapes: Rect, Ellipse, Polygon (a section), Star, Line. Polygon: Triangle,
+   Pentagon (with sub-items past the depth limit), Hexagon. *>
+fn RadialMenuItem[3] nested_items()
+{
+	level2_items = {
+		radial_menu_item::new("Triangle"),
+		radial_menu_item::new("Pentagon").sub_items(&too_deep_items),
+		radial_menu_item::new("Hexagon"),
+	};
+	level1_items = {
+		radial_menu_item::new("Rect"),
+		radial_menu_item::new("Ellipse"),
+		radial_menu_item::section("Polygon", &level2_items),
+		radial_menu_item::new("Star"),
+		radial_menu_item::new("Line"),
+	};
+	return { radial_menu_item::new("Cut"), radial_menu_item::section("Shapes", &level1_items), radial_menu_item::new("Copy") };
+}
+
+<* An outer ring has one slice per sub-item; many sub-items spread round a full circle. *>
+fn void radial_menu_sub_ring_slice_count() @test
+{
+	RadialMenuItem[3] items = nested_items();
+	RadialMenu m = radial_menu::new(id::new("rm"));
+	RadialMenuRing root = m.ring(&items, {})!!;
+	assert(root.items.len == 3 && root.is_full());
+	RadialMenuRing r1 = m.ring(&items, { 1 })!!;
+	assert(r1.items.len == 5, "one slice per sub-item: %d", r1.items.len);
+	assert(!r1.is_full());
+	assert(math::abs(r1.r_in - (110.0f + egui::RADIAL_MENU_RING_GAP)) < 1e-4f && math::abs(r1.r_out - r1.r_in - 76.0f) < 1e-4f,
+	       "just outside the root ring: %f..%f", r1.r_in, r1.r_out);
+	RadialMenuRing r2 = m.ring(&items, { 1, 2 })!!;
+	assert(r2.items.len == 3);
+	assert(math::abs(r2.r_in - (r1.r_out + egui::RADIAL_MENU_RING_GAP)) < 1e-4f, "just outside ring 1");
+	assert(!@ok(m.ring(&items, { 0 })), "a plain item opens no ring");
+	assert(!@ok(m.ring(&items, { 7 })), "out of range");
+
+	// The slice arc: the parent's, clamped to 30°..60°, at most 2π / n.
+	float pi = (float)math::PI;
+	assert(math::abs(radial_menu::sub_step(2.0f * pi / 3.0f, 5) - pi / 3.0f) < 1e-5f, "a wide parent: 60°");
+	assert(math::abs(radial_menu::sub_step(pi / 12.0f, 3) - pi / 6.0f) < 1e-5f, "a narrow parent: 30°");
+	assert(math::abs(radial_menu::sub_step(pi / 4.0f, 3) - pi / 4.0f) < 1e-5f, "in between: the parent's");
+	assert(math::abs(radial_menu::sub_step(pi / 6.0f, 20) - 2.0f * pi / 20.0f) < 1e-5f, "20 items: a full circle");
+	assert(radial_menu::sub_step(1.0f, 0) == 0.0f);
+
+	RadialMenuItem[20] many;
+	foreach (&it : many) *it = radial_menu_item::new("x");
+	RadialMenuItem[1] root_many = { radial_menu_item::section("Many", &many) };
+	RadialMenuRing full = m.ring(&root_many, { 0 })!!;
+	assert(full.items.len == 20 && full.is_full(), "20 slices go all the way round");
+	// Every direction picks one of them.
+	for (int k = 0; k < 40; k++)
+	{
+		float a = (float)k * 2.0f * pi / 40.0f + 0.01f;
+		assert(@ok(full.item_at({ math::cos(a), math::sin(a) })));
+	}
+}
+
+<* The slices of an outer ring are centred on their section's angle, at every depth and for every parent. *>
+fn void radial_menu_sub_ring_centred_on_parent() @test
+{
+	RadialMenuItem[3] items = nested_items();
+	RadialMenu m = radial_menu::new(id::new("rm"));
+	RadialMenuItem[3] kids = { { .label = "a" }, { .label = "b" }, { .label = "c" } };
+	for (usz n = 1; n <= 8; n++)
+	{
+		RadialMenuItem[8] root;
+		for (usz i = 0; i < n; i++) root[i] = radial_menu_item::section("s", &kids);
+		for (usz i = 0; i < n; i++)
+		{
+			RadialMenuRing r = m.ring(root[:n], { i })!!;
+			float parent = radial_menu::mid_angle(i, n);
+			assert(math::abs(radial_menu::angle_difference(r.mid_angle(1), parent)) < 1e-4f, "n=%d i=%d: the middle slice", n, i);
+			assert(math::abs(radial_menu::angle_difference(0.5f * (r.mid_angle(0) + r.mid_angle(2)), parent)) < 1e-4f);
+			// The direction of the parent picks the middle slice; the next slice clockwise is item 2.
+			Vec2 dir = { math::cos(parent), math::sin(parent) };
+			assert(r.item_at(dir)!! == 1);
+			float b = parent + r.step;
+			assert(r.item_at({ math::cos(b), math::sin(b) })!! == 2);
+			// Outside the arc: nothing.
+			float out = parent + 2.0f * r.step;
+			assert(!@ok(r.item_at({ math::cos(out), math::sin(out) })), "n=%d i=%d: outside the arc", n, i);
+		}
+	}
+	// An even count straddles the parent: the two middle slices sit either side of it.
+	RadialMenuRing r1 = m.ring(&items, { 1 })!!;
+	assert(math::abs(radial_menu::angle_difference(r1.mid_angle(2), radial_menu::mid_angle(1, 3))) < 1e-4f);
+	RadialMenuRing r2 = m.ring(&items, { 1, 2 })!!;
+	assert(math::abs(radial_menu::angle_difference(r2.mid_angle(1), r1.mid_angle(2))) < 1e-4f, "level 2 centred on Polygon");
+	RadialMenuItem[2] two = { { .label = "a" }, { .label = "b" } };
+	RadialMenuItem[1] one_root = { radial_menu_item::section("s", &two) };
+	RadialMenuRing re = m.ring(&one_root, { 0 })!!;
+	assert(math::abs(radial_menu::angle_difference(0.5f * (re.mid_angle(0) + re.mid_angle(1)), radial_menu::START_ANGLE)) < 1e-4f);
+}
+
+<* Sections nest two levels below the root; sub-items further out are ignored, so the item there is a plain leaf. *>
+fn void radial_menu_depth_limit() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[3] items = nested_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		assert(egui::RADIAL_MENU_MAX_DEPTH == 2);
+		assert(@ok(t.menu.ring(&items, { 1, 2 })));
+		assert(!@ok(t.menu.ring(&items, { 1, 2, 1 })), "no third outer ring");
+		open_click_menu(&h, &t);
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		h.move_to(at_ring_item(&t, { 1 }, 2));
+		h.frame(&t);
+		assert(t.r.depth == 2, "two rings open: %d", t.r.depth);
+		h.move_to(at_ring_item(&t, { 1, 2 }, 1));  // "Pentagon", which has sub-items past the limit
+		h.frame(&t);
+		assert(t.r.depth == 2 && t.r.hovered_depth == 2 && t.r.hovered()!! == 1, "no third ring opens");
+		h.click(&t, at_ring_item(&t, { 1, 2 }, 1));
+		assert(t.picks == 1 && t.last_path_len == 3, "picked as a leaf: path len %d", t.last_path_len);
+		assert(t.last_path[0] == 1 && t.last_path[1] == 2 && t.last_path[2] == 1);
+		assert(radial_menu::item_at_path(&items, t.last_path[:t.last_path_len])!!.label == "Pentagon");
+		assert(!t.r.is_open);
+	};
+}
+
+<* Hovering a section opens its ring, hovering a plain item closes the rings outside its own. *>
+fn void radial_menu_hover_opens_rings() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[3] items = nested_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		open_click_menu(&h, &t);
+		assert(t.r.depth == 0);
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		assert(t.r.depth == 1 && t.r.hovered_depth == 0 && t.r.hovered()!! == 1);
+		h.move_to(at_ring_item(&t, { 1 }, 4));
+		h.frame(&t);
+		assert(t.r.depth == 1 && t.r.hovered_depth == 1 && t.r.hovered()!! == 4, "a leaf of ring 1");
+		h.move_to(at_ring_item(&t, { 1 }, 2));
+		h.frame(&t);
+		assert(t.r.depth == 2 && t.r.open_path()[1] == 2, "Polygon opens ring 2");
+		// Past ring 1 but outside ring 2's arc: ring 1 by angle (Rect), which closes ring 2.
+		h.move_to(at_ring_item(&t, { 1 }, 0) + (at_ring_item(&t, { 1 }, 0) - CENTER) * 0.6f);
+		h.frame(&t);
+		assert(t.r.hovered_depth == 1 && t.r.hovered()!! == 0 && t.r.depth == 1, "depth %d", t.r.depth);
+		// Back onto a plain root item: only the root ring stays.
+		h.move_to(at_item(0, 3));
+		h.frame(&t);
+		assert(t.r.depth == 0 && t.r.hovered_depth == 0 && t.r.hovered()!! == 0);
+		// The dead zone changes nothing.
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		h.move_to(CENTER + (Vec2){ 3, 4 });
+		h.frame(&t);
+		assert(t.r.depth == 1 && !@ok(t.r.hovered()));
+	};
+}
+
+<* Hold, move through two sections and release over a leaf of ring 2: one gesture picks it; also by clicks. *>
+fn void radial_menu_pick_nested_leaf() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[3] items = nested_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")).open_on_secondary_press(), .items = &items };
+		h.frame(&t);
+		h.press(CENTER, SECONDARY);
+		h.frame(&t);
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		h.move_to(at_ring_item(&t, { 1 }, 2));
+		h.frame(&t);
+		h.move_to(at_ring_item(&t, { 1, 2 }, 2));
+		h.frame(&t);
+		assert(t.r.is_open && t.picks == 0);
+		h.release(at_ring_item(&t, { 1, 2 }, 2), SECONDARY);
+		h.frame(&t);
+		assert(t.picks == 1 && t.last_path_len == 3 && t.last_path[0] == 1 && t.last_path[1] == 2 && t.last_path[2] == 2,
+		       "path len %d", t.last_path_len);
+		assert(radial_menu::item_at_path(&items, t.last_path[:3])!!.label == "Hexagon");
+		assert(!t.r.is_open);
+
+		// A level-1 leaf by clicks.
+		open_click_menu(&h, &t);
+		h.click(&t, at_item(1, 3));
+		h.click(&t, at_ring_item(&t, { 1 }, 3));
+		assert(t.picks == 2 && t.last_path_len == 2 && t.last_path[1] == 3);
+		assert(radial_menu::item_at_path(&items, t.last_path[:2])!!.label == "Star");
+
+		// By AccessKit: a click request on an item of an open outer ring picks it.
+		h.ctx.enable_accesskit();
+		open_click_menu(&h, &t);
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		h.raw.events.push(event::accesskit_action_request({ .action = CLICK, .target_node = radial_menu::item_id(id::new("rm"), 1, 1).accesskit_id() }, mem));
+		h.frame(&t);
+		assert(t.picks == 3 && t.last_path_len == 2 && t.last_path[0] == 1 && t.last_path[1] == 1, "accesskit pick");
+
+		// By the arrow keys: Enter on a section opens its ring, the arrows then move in it.
+		h.move_to(CENTER);
+		open_click_menu(&h, &t);
+		assert(t.r.depth == 0);
+		h.key(ARROW_RIGHT, true);  // item 1 (Shapes) is at the lower right of three, 30° below the right
+		h.frame(&t);
+		h.key(ARROW_RIGHT, false);
+		assert(t.r.hovered_depth == 0 && t.r.hovered()!! == 1, "keys select Shapes");
+		h.key(ENTER, true);
+		h.frame(&t);
+		h.key(ENTER, false);
+		assert(t.r.depth == 1 && t.r.is_open);
+		h.key(ARROW_DOWN, true);
+		h.frame(&t);
+		h.key(ARROW_DOWN, false);
+		assert(t.r.hovered_depth == 1, "the arrows move in the outer ring");
+	};
+}
+
+<* A click in the dead zone closes the outermost ring, one ring at a time, then the menu; Escape closes at once. *>
+fn void radial_menu_back_out() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[3] items = nested_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		open_click_menu(&h, &t);
+		h.click(&t, at_item(1, 3));
+		h.click(&t, at_ring_item(&t, { 1 }, 2));
+		assert(t.r.depth == 2);
+		h.click(&t, CENTER);
+		assert(t.r.is_open && t.r.depth == 1 && t.cancels == 0, "back to ring 1");
+		h.click(&t, CENTER);
+		assert(t.r.is_open && t.r.depth == 0 && t.cancels == 0, "back to the root ring");
+		h.click(&t, CENTER);
+		assert(!t.r.is_open && t.cancels == 1 && t.picks == 0, "closed");
+
+		open_click_menu(&h, &t);
+		h.click(&t, at_item(1, 3));
+		h.click(&t, at_ring_item(&t, { 1 }, 2));
+		assert(t.r.depth == 2);
+		h.key(ESCAPE, true);
+		h.frame(&t);
+		assert(!t.r.is_open && t.cancels == 2 && t.picks == 0, "Escape closes the menu");
+
+		// Releasing a hold in the dead zone with rings open cancels too.
+		t.menu = t.menu.open_on_secondary_press();
+		h.press(CENTER, SECONDARY);
+		h.frame(&t);
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		h.move_to(CENTER + (Vec2){ 2, 2 });
+		h.frame(&t);
+		h.release(CENTER + (Vec2){ 2, 2 }, SECONDARY);
+		h.frame(&t);
+		assert(!t.r.is_open && t.cancels == 3 && t.picks == 0);
+	};
+}
+
+<* With rings open, the menu tessellates to valid meshes, the outer rings keep the thin rim and every item has an AccessKit node. *>
+fn void radial_menu_nested_paints() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		h.ctx.enable_accesskit();
+		RadialMenuItem[3] items = nested_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		h.frame(&t);
+		FullOutput closed = open_fully(&h, &t);
+		h.move_to(at_item(1, 3));
+		h.frame(&t);
+		h.move_to(at_ring_item(&t, { 1 }, 2));
+		FullOutput out;
+		for (int f = 0; f < 30; f++) out = h.frame(&t);
+		assert(t.r.depth == 2);
+		assert(out.shapes.len() > closed.shapes.len() + 8, "the outer rings: %d vs %d shapes", out.shapes.len(), closed.shapes.len());
+		ClippedPrimitiveList prims = h.ctx.tessellate(out.shapes.array_view(), out.pixels_per_point);
+		foreach (&p : prims) assert(p.primitive.kind != MESH || p.primitive.mesh.is_valid());
+		int menu_items;
+		foreach (&entry : out.platform_output.accesskit_update.nodes)
+		{
+			if (entry.node.role() == MENU_ITEM) menu_items++;
+		}
+		assert(menu_items == 3 + 5 + 3, "menu items of the three rings: %d", menu_items);
 	};
 }
 

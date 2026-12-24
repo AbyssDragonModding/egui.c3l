@@ -24,7 +24,7 @@
  - dragging the side panel's edge and the sliders, in a tiny window too;
  - the Menus page: the toolbar's buttons and overflow menu, the command palette (its shortcut and button, typing,
    Enter, Escape), the grid menu and the grid context menu, the segmented controls, and the radial menu (its button,
-   a click pick, a nested pie, and right-press-and-hold in its box).
+   a click pick, right-press-and-hold in its box) and the nested radial menu beside it (a pick one and two rings out).
 
  The C3 test runner reports leaks: the gallery and the harnesses must free everything.
 *>
@@ -1112,10 +1112,30 @@ fn void Checker.click_label(&self, Harness* h, String label, String context, Poi
 	self.click_at(h, c!!, button, context);
 }
 
+<* Click the centre of the menu item labelled `label` (a radial menu's wedge, not a button of the same name elsewhere). *>
+fn void Checker.click_menu_item(&self, Harness* h, String label, String context)
+{
+	Pos2 c;
+	bool found;
+	@pool()
+	{
+		foreach (n : h.query_all_by_label(label))
+		{
+			if (n.role() != MENU_ITEM) continue;
+			c = n.rect().center();
+			found = c.is_finite();
+			break;
+		}
+	};
+	assert(found, "%s: no menu item labelled '%s'", context, label);
+	self.click_at(h, c, PRIMARY, context);
+}
+
 <*
  The Menus page: the toolbar's buttons and overflow menu, the command palette (its shortcut, typing, Enter, its
  button, Escape), the grid menu (from the menu bar and as a context menu), the segmented controls and the radial menu
- (its button, a click pick, a nested pie, and the right-press-and-hold in its box), under each theme.
+ (its button, a click pick, and the right-press-and-hold in its box) and the nested radial menu beside it (a pick one
+ and two rings out), under each theme.
 *>
 fn void gallery_menus_page() @test
 {
@@ -1177,26 +1197,42 @@ fn void gallery_menus_page() @test
 		assert(p.view == 2 && p.align == 2, "%s: segments picked (view %d, align %d)", context, p.view, p.align);
 		ck.frames_(h, 2, context);
 
-		// Radial menu: "Open pie", click an item; then a nested pie.
+		// Radial menu: "Open pie", click a plain item.
 		ck.click_label(h, "Open pie", context);
 		assert(radial_menu::is_open(&h.ctx, menus_page::pie_id()), "%s: Open pie opens the radial menu", context);
 		ck.frames_(h, 8, context);  // past the opening animation
-		ck.click_label(h, "Copy", context);
+		ck.click_menu_item(h, "Copy", context);
 		ck.frames_(h, 2, context);
 		@pool()
 		{
 			assert(p.picks == 1 && p.pick_text() == "Copy", "%s: pie pick (%s)", context, p.pick_text());
 		};
-		ck.click_label(h, "Open pie", context);
+		// The nested pie beside it: a leaf one ring out (Shapes > Ellipse), then two rings out (Shapes > Polygon > Hexagon).
+		ck.click_label(h, "Open nested pie", context);
+		assert(radial_menu::is_open(&h.ctx, menus_page::nested_pie_id()), "%s: Open nested pie opens the nested radial menu", context);
+		assert(!radial_menu::is_open(&h.ctx, menus_page::pie_id()), "%s: the plain pie stays closed", context);
 		ck.frames_(h, 8, context);
-		ck.click_label(h, "Shapes", context);
+		ck.click_menu_item(h, "Shapes", context);
 		ck.frames_(h, 8, context);
-		ck.click_label(h, "Ellipse", context);
+		ck.click_menu_item(h, "Ellipse", context);
 		ck.frames_(h, 2, context);
 		@pool()
 		{
-			assert(p.picks == 2 && p.pick_text() == "Shapes > Ellipse", "%s: nested pie pick (%s)", context, p.pick_text());
+			assert(p.nested_picks == 1 && p.nested_pick_text() == "Shapes > Ellipse", "%s: nested pie pick (%s)", context, p.nested_pick_text());
 		};
+		ck.click_label(h, "Open nested pie", context);
+		ck.frames_(h, 8, context);
+		ck.click_menu_item(h, "Shapes", context);
+		ck.frames_(h, 8, context);
+		ck.click_menu_item(h, "Polygon", context);
+		ck.frames_(h, 8, context);
+		ck.click_menu_item(h, "Hexagon", context);
+		ck.frames_(h, 2, context);
+		@pool()
+		{
+			assert(p.nested_picks == 2 && p.nested_pick_text() == "Shapes > Polygon > Hexagon", "%s: two-level pie pick (%s)", context, p.nested_pick_text());
+		};
+		assert(p.picks == 1, "%s: the nested pie's picks are its own", context);
 		// Hold the right button in the box below "Open pie", move up and release: the top item (Cut).
 		Pos2 open_center;
 		@pool()
@@ -1213,7 +1249,7 @@ fn void gallery_menus_page() @test
 		ck.frames_(h, 2, context);
 		@pool()
 		{
-			assert(p.picks == 3 && p.pick_text() == "Cut", "%s: hold-and-release pick (%s)", context, p.pick_text());
+			assert(p.picks == 2 && p.pick_text() == "Cut", "%s: hold-and-release pick (%s)", context, p.pick_text());
 		};
 		assert(!radial_menu::is_open(&h.ctx, menus_page::pie_id()), "%s: the pie closes after a pick", context);
 		g.free();

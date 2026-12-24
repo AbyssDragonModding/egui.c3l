@@ -7,7 +7,9 @@
    while the page is shown;
  - a `GridMenu`: an "Insert" grid menu in a menu bar, and a grid context menu on right-click;
  - `SegmentedControl`s (plain, `fill_width`, with icons and a disabled segment) that switch a preview below them;
- - a `RadialMenu` (pie menu): hold the right button in the box, or press "Open pie"; one item opens a nested pie.
+ - two `RadialMenu`s (pie menus): a plain one (hold the right button in the box, or press "Open pie") and, beside
+   it, a nested one ("Open nested pie") whose "Shapes" and "Arrange" sections open an outer ring, and "Polygon" in
+   the Shapes ring a second one (two nested levels).
 
  The theme styles them through their own widget kinds (`toolbar`, `command_palette`, `grid_menu_section`,
  `segmented`, `radial_menu`, ... see themes/*.css).
@@ -52,12 +54,19 @@ struct MenusPage
 	usz view;  // VIEW_NAMES
 	usz align;  // ALIGN_NAMES
 	usz size;  // SIZE_NAMES
-	// Radial menu
-	RadialMenuItem[4] shape_items;  // the nested pie
-	RadialMenuItem[7] pie_items;
-	usz[egui::RADIAL_MENU_MAX_DEPTH] pick_path;  // the last pick
+	// Radial menus: the plain pie
+	RadialMenuItem[6] pie_items;
+	usz[egui::RADIAL_MENU_MAX_DEPTH + 1] pick_path;  // the last pick
 	usz pick_len;
 	int picks;
+	// The nested pie (sections)
+	RadialMenuItem[3] polygon_items;  // level 2, in the Shapes ring
+	RadialMenuItem[5] shape_items;    // level 1: the Shapes section
+	RadialMenuItem[4] arrange_items;  // level 1: the Arrange section
+	RadialMenuItem[5] nested_items;   // the root ring
+	usz[egui::RADIAL_MENU_MAX_DEPTH + 1] nested_pick_path;  // the last pick
+	usz nested_pick_len;
+	int nested_picks;
 }
 
 <* Set up the page's state. *>
@@ -87,17 +96,35 @@ fn void MenusPage.init(&self)
 		palette_command::new("Reload Theme").category("Preferences"),
 		palette_command::new("Report an Issue").category("Help").enabled(false),
 	};
+	self.polygon_items = {
+		radial_menu_item::new("Triangle"),
+		radial_menu_item::new("Pentagon"),
+		radial_menu_item::new("Hexagon"),
+	};
 	self.shape_items = {
 		radial_menu_item::new("Rectangle").icon("⬛"),
 		radial_menu_item::new("Ellipse").icon("⭕"),
+		radial_menu_item::section("Polygon", &self.polygon_items),
 		radial_menu_item::new("Arrow").icon("➡"),
 		radial_menu_item::new("Star").icon("⭐"),
+	};
+	self.arrange_items = {
+		radial_menu_item::new("To front"),
+		radial_menu_item::new("Forward"),
+		radial_menu_item::new("Backward"),
+		radial_menu_item::new("To back").enabled(false),
+	};
+	self.nested_items = {
+		radial_menu_item::new("Select"),
+		radial_menu_item::section("Shapes", &self.shape_items),
+		radial_menu_item::new("Text").icon("T"),
+		radial_menu_item::section("Arrange", &self.arrange_items),
+		radial_menu_item::new("Group").enabled(false),
 	};
 	self.pie_items = {
 		radial_menu_item::new("Cut").icon("✂"),
 		radial_menu_item::new("Copy").icon("📋"),
 		radial_menu_item::new("Paste").icon("📄"),
-		radial_menu_item::new("Shapes").sub_items(&self.shape_items),
 		radial_menu_item::new("Undo").icon("⟲"),
 		radial_menu_item::new("Redo").icon("⟳"),
 		radial_menu_item::new("Delete").icon("🗑").enabled(false),
@@ -108,6 +135,8 @@ fn void MenusPage.init(&self)
 fn Id palette_id() => egui::id::new("gallery_command_palette");
 <* The id of the page's radial menu. *>
 fn Id pie_id() => egui::id::new("gallery_radial_menu");
+<* The id of the page's nested radial menu (the one with sections). *>
+fn Id nested_pie_id() => egui::id::new("gallery_nested_radial_menu");
 <* The page's command palette (Ctrl+Shift+P toggles it). *>
 fn CommandPalette palette() => command_palette::new(palette_id())
 	.shortcut(keyboard_shortcut::new(modifiers::COMMAND.plus(modifiers::SHIFT), Key.P));
@@ -332,14 +361,26 @@ fn void MenusPage.segmented_ui(&self, Ui* ui)
 
 fn void MenusPage.radial_ui(&self, Ui* ui)
 {
-	ui.strong("Radial menu");
-	ui.@with_class("hint"; Ui* h) { h.label("Hold the right mouse button in the box, move towards an item and release. Shapes opens a nested pie."); };
-	Response open_button = ui.button("Open pie");
+	ui.strong("Radial menus");
+	ui.@with_class("hint"; Ui* h)
+	{
+		h.label("Hold the right mouse button in the box, move towards an item and release. The nested pie's Shapes and Arrange open an outer ring, Polygon a second one; click the centre to go back a ring.");
+	};
+	// The two pies' buttons, side by side.
+	Response open_button;
+	Response nested_button;
+	ui.@horizontal(; Ui* row)
+	{
+		open_button = row.button("Open pie");
+		nested_button = row.button("Open nested pie");
+	};
 	Rect box;
 	ui.allocate_exact_size({ math::max(ui.available_width(), 100.0f), 140 }, egui::SENSE_HOVER, &box);
 	Visuals* v = &ui.style.visuals;
 	ui.painter.rect(box, corner_radius::from(8), v.extreme_bg_color, v.widgets.noninteractive.bg_stroke, INSIDE);
 	ui.painter.text(box.center(), emath::CENTER_CENTER, "Right-press and hold here", ui.style.body_font(), v.weak_text_color());
+
+	// The plain pie: the button, or a right-press in the box.
 	RadialMenu pie = radial_menu::new(pie_id()).open_on_secondary_press().trigger_rect(box).accessible_name("Edit pie");
 	if (open_button.clicked()) pie.open_at(ui.ctx, open_button.rect.center());
 	RadialMenuResponse picked = pie.show(ui.ctx, &self.pie_items);
@@ -350,17 +391,36 @@ fn void MenusPage.radial_ui(&self, Ui* ui)
 		self.pick_path[:self.pick_len] = path[:self.pick_len];
 		self.picks++;
 	}
-	ui.labelf("last pick: %s (%d picks)", self.pick_text(), self.picks);
+
+	// The nested pie: its button.
+	RadialMenu nested = radial_menu::new(nested_pie_id()).accessible_name("Nested pie");
+	if (nested_button.clicked()) nested.open_at(ui.ctx, nested_button.rect.center());
+	RadialMenuResponse nested_picked = nested.show(ui.ctx, &self.nested_items);
+	if (@ok(nested_picked.picked()))
+	{
+		usz[] path = nested_picked.picked_path();
+		self.nested_pick_len = math::min((usz)path.len, (usz)self.nested_pick_path.len);
+		self.nested_pick_path[:self.nested_pick_len] = path[:self.nested_pick_len];
+		self.nested_picks++;
+	}
+
+	ui.labelf("pie, last pick: %s (%d picks)", self.pick_text(), self.picks);
+	ui.labelf("nested pie, last pick: %s (%d picks)", self.nested_pick_text(), self.nested_picks);
 }
 
-<* The last pick as "Shapes > Ellipse" (tmem). *>
-fn String MenusPage.pick_text(&self)
+<* The last pick of the plain pie (tmem). *>
+fn String MenusPage.pick_text(&self) => pick_path_text(&self.pie_items, self.pick_path[:self.pick_len]);
+<* The last pick of the nested pie, as "Shapes > Polygon > Hexagon" (tmem). *>
+fn String MenusPage.nested_pick_text(&self) => pick_path_text(&self.nested_items, self.nested_pick_path[:self.nested_pick_len]);
+
+<* The labels along `path` in `items`, joined by " > " (tmem); "(none yet)" for an empty path. *>
+fn String pick_path_text(RadialMenuItem[] items, usz[] path)
 {
-	if (!self.pick_len) return "(none yet)";
+	if (!path.len) return "(none yet)";
 	DString s;
 	s.tinit();
-	RadialMenuItem[] level = &self.pie_items;
-	foreach (i, idx : self.pick_path[:self.pick_len])
+	RadialMenuItem[] level = items;
+	foreach (i, idx : path)
 	{
 		if (idx >= level.len) break;
 		if (i) s.append(" > ");
