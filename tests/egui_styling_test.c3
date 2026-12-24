@@ -2,7 +2,7 @@
  Unit tests of the widget styling framework (src/egui/styling, a C3 extension): the stylesheet parser and
  writer with its errors, selector matching and specificity, cascading and inheritance through the Ui tree, the
  resolution cache, state resolution, transitions, easing and gradient math, and a rule changing the painted result
- for every widget kind (egui_extras tables and date pickers, egui_plot plots included):
+ for every widget kind (egui_extras tables and date pickers, egui_plot plots and the menu widgets included):
 
    c3c compile-test 'src/emath/**' 'src/ecolor/**' 'src/epaint/**' 'src/accesskit/**' 'src/egui/**' 'src/egui_extras/**' 'src/egui_plot/**' tests/egui_styling_test.c3
 *>
@@ -1127,6 +1127,108 @@ fn void styled_side_panel_keeps_its_width()
 // ---------------------------------------------------------------------------
 // Helpers of the tests above (not tests)
 
+// ---------------------------------------------------------------------------
+// The menu widgets (toolbar, command palette, grid menu, segmented control, radial menu)
+
+const Color32 C_H = { 0x5f, 0x10, 0x30, 255 };
+const Color32 C_I = { 0x30, 0x5f, 0x10, 255 };
+const Color32 C_J = { 0x10, 0x5f, 0x30, 255 };
+const Color32 C_K = { 0x7a, 0x40, 0x20, 255 };
+const Color32 C_L = { 0x20, 0x7a, 0x40, 255 };
+
+fn void menu_widget_kinds()
+{
+	@pool()
+	{
+		// The kinds parse, and their bases match them (also two levels up: `button` matches `radial_menu_item`).
+		String[*] names = {
+			"toolbar", "toolbar_overflow", "command_palette", "command_palette_item", "grid_menu_section", "menu_heading",
+			"segmented", "segment", "segment_indicator", "radial_menu", "radial_menu_item", "radial_menu_center",
+		};
+		foreach (n : names) assert(@ok(egui::widget_kind_from_css(n)), "kind %s", n);
+		assert(WidgetKind.BUTTON.matches(TOOLBAR_OVERFLOW) && WidgetKind.SELECTABLE.matches(COMMAND_PALETTE_ITEM));
+		assert(WidgetKind.POPUP.matches(COMMAND_PALETTE) && WidgetKind.LABEL.matches(MENU_HEADING));
+		assert(WidgetKind.FRAME.matches(SEGMENTED) && WidgetKind.SELECTABLE.matches(SEGMENT) && WidgetKind.SELECTABLE.matches(SEGMENT_INDICATOR));
+		assert(WidgetKind.POPUP.matches(RADIAL_MENU) && WidgetKind.POPUP.matches(RADIAL_MENU_CENTER));
+		assert(WidgetKind.MENU_ITEM.matches(RADIAL_MENU_ITEM) && WidgetKind.BUTTON.matches(RADIAL_MENU_ITEM));
+		assert(!WidgetKind.RADIAL_MENU_ITEM.matches(MENU_ITEM) && !WidgetKind.SEGMENT.matches(SEGMENT_INDICATOR));
+		assert(!WidgetKind.TOOLBAR.is_sub_kind() && !WidgetKind.GRID_MENU_SECTION.is_sub_kind());
+		StyleSheet spec = parse_ok(`
+			radial_menu_item { color: red; }
+			menu_item { color: green; }
+			button { color: blue; }
+		`);
+		defer spec.free();
+		assert(find_rule(&spec, "radial_menu_item").specificity > find_rule(&spec, "menu_item").specificity);
+		assert(find_rule(&spec, "menu_item").specificity > find_rule(&spec, "button").specificity);
+
+		// A rule on each new kind changes its look.
+		StyleSheet s = parse_ok(`
+			toolbar { background: #a01010; border-radius: 4; }
+			toolbar_overflow { background: #10a010; }
+			command_palette { background: #1010a0; }
+			command_palette_item:selected { background: #a0a010; }
+			grid_menu_section { background: #a010a0; }
+			menu_heading { color: #10a0a0; }
+			segmented { background: #505a5f; }
+			segment { color: #5f1030; }
+			segment_indicator { background: #305f10; }
+			radial_menu { background: #105f30; }
+			radial_menu_item { color: #7a4020; }
+			radial_menu_center { background: #207a40; }
+		`);
+		defer s.free();
+		Context ctx;
+		ctx.init();
+		defer { ctx.set_style_sheet(null); ctx.free(); }
+		MenuWidgetsTest t;
+		t.init();
+		FullOutput out = sty::run_menu_widgets(&ctx, &s, &t);
+		assert(@ok(sty::rect_filled_with(&out, C_A)), "toolbar background");
+		assert(sty::painted(&out, C_B), "toolbar_overflow background");
+		assert(sty::painted(&out, C_C), "command_palette background");
+		assert(sty::painted(&out, C_D), "command_palette_item:selected background");
+		assert(@ok(sty::rect_filled_with(&out, C_E)), "grid_menu_section background");
+		assert(sty::painted(&out, C_F), "menu_heading color");
+		assert(sty::painted(&out, C_G), "segmented background");
+		assert(sty::painted(&out, C_H), "segment color");
+		assert(sty::painted(&out, C_I), "segment_indicator background");
+		assert(sty::painted(&out, C_J), "radial_menu background");
+		assert(sty::painted(&out, C_K), "radial_menu_item color");
+		assert(sty::painted(&out, C_L), "radial_menu_center background");
+
+		// The selectors on the base kinds and classes the widgets had before still apply.
+		StyleSheet old = parse_ok(`
+			.toolbar button { background: #a01010; }
+			button.toolbar_overflow { background: #10a010; }
+			popup { background: #1010a0; }
+			selectable:selected { background: #a0a010; }
+			.grid_menu_heading label { color: #10a0a0; }
+			frame.segmented { background: #505a5f; }
+			selectable.segment_indicator { background: #305f10; }
+			menu_item { color: #7a4020; }
+		`);
+		defer old.free();
+		MenuWidgetsTest u;
+		u.init();
+		out = sty::run_menu_widgets(&ctx, &old, &u);
+		assert(sty::painted(&out, C_A), ".toolbar button");
+		assert(sty::painted(&out, C_B), "button.toolbar_overflow");
+		assert(sty::painted(&out, C_C), "popup (the palette and the pie)");
+		assert(sty::painted(&out, C_D), "selectable:selected (the palette's selected row)");
+		assert(sty::painted(&out, C_F), ".grid_menu_heading label");
+		assert(sty::painted(&out, C_G), "frame.segmented");
+		assert(sty::painted(&out, C_I), "selectable.segment_indicator");
+		assert(sty::painted(&out, C_K), "menu_item (the pie's items)");
+
+		// Without a sheet none of it is painted.
+		MenuWidgetsTest v;
+		v.init();
+		out = sty::run_menu_widgets(&ctx, null, &v);
+		assert(!sty::painted(&out, C_A) && !sty::painted(&out, C_E) && !sty::painted(&out, C_I));
+	};
+}
+
 module sty;
 
 <* No rect shape has that fill. *>
@@ -1228,4 +1330,73 @@ fn Rect? rect_in(Shape* s, Color32 c, CornerRadius* radius)
 		default: break;
 	}
 	return NO_SUCH_RECT~;
+}
+
+<* The state of `menu_widgets_frame`. *>
+struct MenuWidgetsTest
+{
+	bool open_menus;   // open the palette and the radial menu in the first frame
+	usz segment;
+	RadialMenuItem[3] pie;
+	PaletteCommand[3] commands;
+}
+
+<* Open the palette and the pie in the first frame; the middle segment selected. *>
+fn void MenuWidgetsTest.init(&self)
+{
+	*self = { .open_menus = true, .segment = 1 };
+	self.pie = { radial_menu_item::new("Cut"), radial_menu_item::new("Copy"), radial_menu_item::new("Paste") };
+	self.commands = { palette_command::new("Open file"), palette_command::new("Save file"), palette_command::new("Close") };
+}
+
+<* One frame of all five menu widgets, the palette and the pie open. *>
+fn void menu_widgets_frame(Context* ctx, void* user)
+{
+	MenuWidgetsTest* t = user;
+	CommandPalette palette = command_palette::new(id::new("styled_palette"));
+	RadialMenu pie = radial_menu::new(id::new("styled_pie"));
+	if (t.open_menus)
+	{
+		palette.open(ctx);
+		pie.open_at(ctx, { 600, 400 });
+		t.open_menus = false;
+	}
+	panel::central().show(ctx, fn (Ui* ui, void* user) {
+		MenuWidgetsTest* t = user;
+		// A narrow toolbar, so that the overflow button shows.
+		ui.allocate_ui({ 90, 30 }, fn (Ui* ui, void* user) {
+			toolbar::new().id_salt("styled").show(ui, fn (ToolbarUi* tb, void* user) {
+				tb.button("One");
+				tb.button("Two");
+				tb.button("Three");
+				tb.button("Four");
+			});
+		});
+		grid_menu::new("").columns(2).grid_ui(ui, fn (GridMenuUi* m, void* user) {
+			m.add_section(grid_menu_section::new("Shapes").description("Boxes and circles"), fn (Ui* ui, void* user) {
+				ui.button("Rectangle");
+			});
+			m.section("Text", fn (Ui* ui, void* user) { ui.button("Heading"); });
+		});
+		ui.segmented_control(&t.segment, { "Day", "Week", "Month" });
+	}, t);
+	palette.show(ctx, &t.commands);
+	pie.show(ctx, &t.pie);
+}
+
+<* Run `menu_widgets_frame` with `sheet` for 30 frames (past the fade-in of popups and the pie). *>
+fn FullOutput run_menu_widgets(Context* ctx, StyleSheet* sheet, MenuWidgetsTest* t)
+{
+	ctx.set_style_sheet(sheet);
+	RawInput raw;
+	raw.init(tmem);
+	raw.screen_rect = rect::from_min_size({ 0, 0 }, { 800, 600 });
+	raw.pixels_per_point = 1.0f;
+	FullOutput out;
+	for (int i = 0; i < 30; i++)
+	{
+		raw.time = (double)i / 60.0;
+		out = ctx.run(&raw, &menu_widgets_frame, t);
+	}
+	return out;
 }

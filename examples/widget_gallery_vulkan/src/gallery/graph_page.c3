@@ -4,7 +4,7 @@
  `frame.graph-node` (with `:hover` and `:selected`) and its header `frame.node-header` plus a class per kind
  (`.k-source`, `.k-math`, `.k-color`, `.k-output`, `.k-note`), so the theme colours them.
 *>
-module widget_gallery_demo;
+module widget_gallery::graph_page;
 import egui, emath, epaint, ecolor, egui_graph, std::collections::list, std::math @norecurse;
 
 <* The most nodes of the Node graph page. *>

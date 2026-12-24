@@ -189,6 +189,31 @@ scroll_bar { accent-color: #3b4a85; background: rgba(255, 255, 255, 0.03); }
 scroll_bar:hover { accent-color: $accent; }
 scroll_bar:active { accent-color: $accent2; }
 
+/* ---- Menu widgets (the gallery's Menus page) ---- */
+toolbar { background: linear-gradient(180deg, #151d3c, #10172e); border: 1 #222c55; border-radius: 10; }
+toolbar button { border-radius: 7; padding: 3 10; }
+toolbar_overflow { background: #1d2750; color: $accent; border: 1 $accent2; font-weight: bold; }
+toolbar_overflow:hover { background: linear-gradient(90deg, $accent2, $accent); color: #0b1020; }
+command_palette { background: linear-gradient(180deg, #151d3c, #0f1530); border: 1 $accent2; border-radius: 14; box-shadow: 0 18 44 0 rgba(0, 0, 0, 0.7), 0 0 0 1 rgba(167, 139, 250, 0.25); }
+command_palette text_edit { background: #070b17; border: 1 #3b4a85; border-radius: 10; }
+command_palette_item { border-radius: 8; accent-color: $hot; }
+command_palette_item:hover { background: #1c2650; }
+command_palette_item:selected { background: linear-gradient(90deg, #3b2f7a, #123a4c); color: #ffffff; accent-color: #67e8f9; }
+grid_menu_section { background: rgba(255, 255, 255, 0.025); border: 1 #1c2547; border-radius: 8; }
+menu_heading { color: $accent; font-weight: bold; }
+segmented { background: #0d1328; border: 1 #2a3766; border-radius: 10; }
+segment { color: $muted; border-radius: 8; }
+segment:hover { background: #18213f; color: #ffffff; }
+segment:selected { color: #0b1020; }
+segment:disabled { color: #3b4a85; }
+segment_indicator:selected { background: linear-gradient(90deg, $accent2, $accent); border-radius: 8; box-shadow: 0 0 12 0 rgba(34, 211, 238, 0.35); transition: 160ms ease-out; }
+radial_menu { background: #121a36; border: 1 #3b4a85; }
+radial_menu_item { color: $text; }
+radial_menu_item:selected { background: #3b2f7a; color: #ffffff; }
+radial_menu_item:disabled { color: #4d5880; }
+radial_menu_center { background: #070b17; border: 1 #2f3d74; color: $accent; }
+radial_menu_center:active { border: 1 $accent; }
+
 /* ---- egui_plot ---- */
 plot { background: #070b17; border: 1 #222c55; border-radius: 8; }
 plot_grid { color: #3b4a85; }

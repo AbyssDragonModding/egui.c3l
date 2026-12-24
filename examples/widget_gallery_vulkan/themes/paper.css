@@ -181,6 +181,31 @@ scroll_bar { accent-color: #bfae8e; background: rgba(120, 98, 60, 0.06); }
 scroll_bar:hover { accent-color: $teal; }
 scroll_bar:active { accent-color: $rust; }
 
+/* ---- Menu widgets (the gallery's Menus page) ---- */
+toolbar { background: #efe5d3; border: 1 #cbbb9d; border-radius: 3; box-shadow: 0 2 0 0 rgba(120, 98, 60, 0.18); }
+toolbar button { box-shadow: none; padding: 3 10; }
+toolbar_overflow { background: #fbead2; color: #7c2d12; border: 1 $rust; font-weight: bold; }
+toolbar_overflow:hover { background: $rust; color: #fffdf8; }
+command_palette { background: #fffdf8; border: 2 $ink; border-radius: 3; box-shadow: 0 10 0 0 rgba(90, 70, 40, 0.2); }
+command_palette text_edit { background: #fbf6ec; border: 1 $rule; border-radius: 2; }
+command_palette_item { border-radius: 2; accent-color: $rust; }
+command_palette_item:hover { background: #ebe0cb; }
+command_palette_item:selected { background: #dff1ec; color: #134e4a; border-left: 3 $teal; accent-color: $rust; }
+grid_menu_section { background: transparent; border-left: 2 $rule; border-radius: 0; }
+menu_heading { color: $rust; font-weight: bold; }
+segmented { background: #efe5d3; border: 1 #bfae8e; border-radius: 3; }
+segment { color: $faded; border-radius: 2; }
+segment:hover { background: #e4d8c2; color: $ink; }
+segment:selected { color: #fffdf8; }
+segment:disabled { color: #c9bca3; }
+segment_indicator:selected { background: $teal; border: 1 #0b3b37; border-radius: 2; box-shadow: 0 2 0 0 rgba(15, 118, 110, 0.3); transition: 140ms ease-out; }
+radial_menu { background: #fffdf8; border: 1 #bfae8e; }
+radial_menu_item { color: $ink; }
+radial_menu_item:selected { background: #dff1ec; color: #134e4a; }
+radial_menu_item:disabled { color: #b3a68f; }
+radial_menu_center { background: #efe5d3; border: 1 #a89878; color: $rust; }
+radial_menu_center:active { border: 1 $teal; }
+
 /* ---- egui_plot ---- */
 plot { background: #fffdf8; border: 1 #bfae8e; border-radius: 2; }
 plot_grid { color: #c9b896; }

@@ -1,6 +1,6 @@
 <*
- A headless stress test of the widget gallery (examples/widget_gallery_vulkan/src/demo*.c3, module
- `widget_gallery_demo`), driven by egui_kittest.
+ A headless stress test of the widget gallery (examples/widget_gallery_vulkan/src/gallery/, one module per file:
+ `widget_gallery::gallery_state` and a module per page), driven by egui_kittest.
 
  Every frame of every test is checked: the shapes of the output have no NaN clip rect or bounding rect, the
  tessellated meshes are valid (indices in range) with finite vertex positions and UVs, and the AccessKit nodes have
@@ -21,12 +21,16 @@
  - the two themes (Midnight and Paper) read from examples/widget_gallery_vulkan/themes: both parse with no error,
    every page runs under each, a broken theme file keeps the previous theme and reports where it broke;
  - dark / light and the themes switched and reloaded mid-run;
- - dragging the side panel's edge and the sliders, in a tiny window too.
+ - dragging the side panel's edge and the sliders, in a tiny window too;
+ - the Menus page: the toolbar's buttons and overflow menu, the command palette (its shortcut and button, typing,
+   Enter, Escape), the grid menu and the grid context menu, the segmented controls, and the radial menu (its button,
+   a click pick, a nested pie, and right-press-and-hold in its box).
 
  The C3 test runner reports leaks: the gallery and the harnesses must free everything.
 *>
 module egui_widget_gallery_stress_test;
-import egui, egui_kittest, egui_dock, egui_dock::dock_state, widget_gallery_demo, emath, ecolor, epaint, accesskit_consumer, std::math @norecurse, std::io, std::io::file, std::io::path, std::collections::list;
+import egui, egui_kittest, egui_dock, egui_dock::dock_state, widget_gallery::gallery_state, widget_gallery::themes,
+	widget_gallery::graph_page, widget_gallery::flex_grid_page, widget_gallery::dock_page, widget_gallery::menus_page, emath, ecolor, epaint, accesskit_consumer, std::math @norecurse, std::io, std::io::file, std::io::path, std::collections::list;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Helpers
@@ -384,7 +388,7 @@ fn void fuzz_category(int cat, Vec2 size = { 1280, 800 }, int max_targets = MAX_
 		h.free();
 	}
 	Checker ck;
-	String context = string::tformat("fuzz %s", widget_gallery_demo::CATEGORY_NAMES[cat]);
+	String context = string::tformat("fuzz %s", gallery_state::CATEGORY_NAMES[cat]);
 	Rng rng = { 0x9E3779B97F4A7C15 ^ (ulong)(cat + 1) * 0x100000001B3 };
 	ck.frames_(h, 3, context);
 	report_unnamed(h, context);
@@ -433,10 +437,10 @@ fn void gallery_every_category_sizes_and_scales() @test
 			init_gallery(&g);
 			Harness* h = new_harness(&g, size, ppp);
 			Checker ck;
-			for (int cat = 0; cat < widget_gallery_demo::CATEGORY_COUNT; cat++)
+			for (int cat = 0; cat < gallery_state::CATEGORY_COUNT; cat++)
 			{
 				g.category = cat;
-				String context = string::tformat("%s at %sx%s, ppp %s", widget_gallery_demo::CATEGORY_NAMES[cat], size.x, size.y, ppp);
+				String context = string::tformat("%s at %sx%s, ppp %s", gallery_state::CATEGORY_NAMES[cat], size.x, size.y, ppp);
 				ck.frames_(h, 4, context);
 				// Scroll the page to the bottom and back.
 				Pos2 mid = { size.x * 0.75f, size.y * 0.5f };
@@ -463,19 +467,19 @@ fn void gallery_side_panel_selects_categories() @test
 		h.free();
 	}
 	Checker ck;
-	for (int cat = widget_gallery_demo::CATEGORY_COUNT - 1; cat >= 0; cat--)
+	for (int cat = gallery_state::CATEGORY_COUNT - 1; cat >= 0; cat--)
 	{
 		@pool()
 		{
 			// The category's name is a selectable label in the side panel (the leftmost node with that name).
-			Node[] nodes = h.query_all_by_label(widget_gallery_demo::CATEGORY_NAMES[cat]);
-			assert(nodes.len > 0, "no node named %s", widget_gallery_demo::CATEGORY_NAMES[cat]);
+			Node[] nodes = h.query_all_by_label(gallery_state::CATEGORY_NAMES[cat]);
+			assert(nodes.len > 0, "no node named %s", gallery_state::CATEGORY_NAMES[cat]);
 			Node best = nodes[0];
 			foreach (n : nodes) if (n.rect().min.x < best.rect().min.x) best = n;
 			ck.click_at(h, best.rect().center(), PRIMARY, "side panel");
 		};
 		ck.frames_(h, 2, "side panel");
-		assert(g.category == cat, "clicked %s, shows %s", widget_gallery_demo::CATEGORY_NAMES[cat], widget_gallery_demo::CATEGORY_NAMES[g.category]);
+		assert(g.category == cat, "clicked %s, shows %s", gallery_state::CATEGORY_NAMES[cat], gallery_state::CATEGORY_NAMES[g.category]);
 	}
 }
 
@@ -494,9 +498,9 @@ fn void gallery_fuzz_tables() @test => fuzz_category(11);
 fn void gallery_fuzz_toggle_theme() @test => fuzz_category(12);
 fn void gallery_fuzz_painting() @test => fuzz_category(13);
 fn void gallery_fuzz_misc() @test => fuzz_category(14);
-fn void gallery_fuzz_docking() @test => fuzz_category(widget_gallery_demo::CATEGORY_DOCKING, theme: 1);
-fn void gallery_fuzz_node_graph() @test => fuzz_category(widget_gallery_demo::CATEGORY_GRAPH, theme: 2);
-fn void gallery_fuzz_flex_grid() @test => fuzz_category(widget_gallery_demo::CATEGORY_LAYOUTS, theme: 1);
+fn void gallery_fuzz_docking() @test => fuzz_category(gallery_state::CATEGORY_DOCKING, theme: 1);
+fn void gallery_fuzz_node_graph() @test => fuzz_category(gallery_state::CATEGORY_GRAPH, theme: 2);
+fn void gallery_fuzz_flex_grid() @test => fuzz_category(gallery_state::CATEGORY_LAYOUTS, theme: 1);
 
 <*
  The Flex & Grid page under every playground setting: each direction, wrap, justify-content, align-items and
@@ -511,7 +515,7 @@ fn void gallery_flex_grid_every_setting() @test
 	{
 		GalleryState g;
 		init_gallery(&g);
-		g.category = widget_gallery_demo::CATEGORY_LAYOUTS;
+		g.category = gallery_state::CATEGORY_LAYOUTS;
 		Harness* h = new_harness(&g, size);
 		Checker ck;
 		LayoutPage* p = &g.layout_page;
@@ -567,7 +571,7 @@ fn Rect check_flex_page_layout(Harness* h, String context)
 	float left = info.rect().min.x;
 	float right = left + width;
 	Rect[6] items;
-	foreach (i, label : widget_gallery_demo::LAYOUT_ITEM_LABELS[:6])
+	foreach (i, label : flex_grid_page::LAYOUT_ITEM_LABELS[:6])
 	{
 		items[i] = flex_page_rect(h, label);
 		assert(items[i].min.x >= left - 0.5f && items[i].max.x <= right + 0.5f, "%s: %s at %s is outside %s..%s", context, label, items[i], left, right);
@@ -612,7 +616,7 @@ fn void gallery_flex_grid_resizes() @test
 	GalleryState g;
 	init_gallery(&g);
 	defer g.free();
-	g.category = widget_gallery_demo::CATEGORY_LAYOUTS;
+	g.category = gallery_state::CATEGORY_LAYOUTS;
 	Harness* h = new_harness(&g);
 	defer h.free();
 	Checker ck;
@@ -638,7 +642,7 @@ fn void flex_page_resize_step(Harness* h, Checker* ck, float width)
 <* A tiny window (320x240 at 2 pixels per point): fewer pokes and random events, on every category. *>
 fn void gallery_fuzz_tiny_window() @test
 {
-	for (int cat = 0; cat < widget_gallery_demo::CATEGORY_COUNT; cat++) fuzz_category(cat, { 320, 240 }, 6, 25);
+	for (int cat = 0; cat < gallery_state::CATEGORY_COUNT; cat++) fuzz_category(cat, { 320, 240 }, 6, 25);
 }
 
 <* "Show all windows": every Window variant and the Area, dragged, resized, collapsed and closed. *>
@@ -655,12 +659,12 @@ fn void gallery_all_windows() @test
 	Checker ck;
 	g.show_all_windows = true;
 	ck.frames_(h, 4, "windows");
-	foreach (i, open : g.window_open) assert(open, "window %s did not open", widget_gallery_demo::WINDOW_NAMES[i]);
+	foreach (i, open : g.window_open) assert(open, "window %s did not open", gallery_state::WINDOW_NAMES[i]);
 	assert(g.show_area);
 
 	// Each window's title: drag it, then click its body; drag its bottom-right corner.
 	Rng rng = { 12345 };
-	foreach (name : widget_gallery_demo::WINDOW_NAMES)
+	foreach (name : gallery_state::WINDOW_NAMES)
 	{
 		@pool()
 		{
@@ -685,7 +689,7 @@ fn void gallery_all_windows() @test
 	};
 	ck.settle(h, "windows");
 	// The "Close this window" buttons.
-	for (int round = 0; round < widget_gallery_demo::WINDOW_COUNT; round++)
+	for (int round = 0; round < gallery_state::WINDOW_COUNT; round++)
 	{
 		Node? close = first_by_label(h, "Close this window");
 		if (catch close) break;
@@ -717,12 +721,12 @@ fn void gallery_theme_and_style_toggles() @test
 	Rng rng = { 777 };
 	bool pressed;
 	Rect screen = rect::from_min_size({ 0, 0 }, { 1280, 800 });
-	for (int cat = 0; cat < widget_gallery_demo::CATEGORY_COUNT; cat++)
+	for (int cat = 0; cat < gallery_state::CATEGORY_COUNT; cat++)
 	{
 		g.category = cat;
 		h.ctx.set_theme(cat % 2 == 0 ? ThemePreference.LIGHT : ThemePreference.DARK);
 		ck.frames_(h, 2, "theme");
-		g.themes.selected = (cat + 1) % (widget_gallery_demo::THEME_COUNT + 1);
+		g.themes.selected = (cat + 1) % (themes::THEME_COUNT + 1);
 		ck.frames_(h, 2, "styled");
 		assert(h.ctx.has_style_sheet() == (g.themes.selected != 0), "the stylesheet follows the picker");
 		if (g.themes.selected)
@@ -837,20 +841,20 @@ fn void gallery_every_page_under_each_theme() @test
 		g.free();
 		h.free();
 	}
-	for (int i = 0; i < widget_gallery_demo::THEME_COUNT; i++)
+	for (int i = 0; i < themes::THEME_COUNT; i++)
 	{
 		bool ok = g.themes.load(i);
 		GalleryTheme* t = &g.themes.themes[i];
-		assert(ok && !t.has_error, "%s: %s", widget_gallery_demo::THEME_NAMES[i], t.error_text());
-		assert(t.loaded && t.from_file, "%s was not read from %s", widget_gallery_demo::THEME_NAMES[i], THEME_DIR);
-		assert(t.sheet.name == widget_gallery_demo::THEME_NAMES[i], "theme name %s", t.sheet.name);
+		assert(ok && !t.has_error, "%s: %s", themes::THEME_NAMES[i], t.error_text());
+		assert(t.loaded && t.from_file, "%s was not read from %s", themes::THEME_NAMES[i], THEME_DIR);
+		assert(t.sheet.name == themes::THEME_NAMES[i], "theme name %s", t.sheet.name);
 		assert(t.sheet.rule_count() > 100, "%s has %d rules", t.sheet.name, t.sheet.rule_count());
 		// The embedded copy parses too (the fallback of a moved exe).
 		StyleParseError err;
-		StyleSheet? embedded = style_sheet::parse(mem, widget_gallery_demo::THEME_EMBEDDED[i], &err);
+		StyleSheet? embedded = style_sheet::parse(mem, themes::THEME_EMBEDDED[i], &err);
 		if (catch f = embedded)
 		{
-			assert(false, "embedded %s: %s", widget_gallery_demo::THEME_NAMES[i], err);
+			assert(false, "embedded %s: %s", themes::THEME_NAMES[i], err);
 			unreachable();
 		}
 		embedded.free();
@@ -859,14 +863,14 @@ fn void gallery_every_page_under_each_theme() @test
 	Rng rng = { 4242 };
 	bool pressed;
 	Rect screen = rect::from_min_size({ 0, 0 }, { 1280, 800 });
-	for (int theme = 1; theme <= widget_gallery_demo::THEME_COUNT; theme++)
+	for (int theme = 1; theme <= themes::THEME_COUNT; theme++)
 	{
 		g.themes.selected = theme;
 		g.show_all_windows = theme == 2;
-		for (int cat = 0; cat < widget_gallery_demo::CATEGORY_COUNT; cat++)
+		for (int cat = 0; cat < gallery_state::CATEGORY_COUNT; cat++)
 		{
 			g.category = cat;
-			String context = string::tformat("%s under %s", widget_gallery_demo::CATEGORY_NAMES[cat], widget_gallery_demo::THEME_NAMES[theme - 1]);
+			String context = string::tformat("%s under %s", gallery_state::CATEGORY_NAMES[cat], themes::THEME_NAMES[theme - 1]);
 			ck.frames_(h, 3, context);
 			assert(h.ctx.style_sheet() == &g.themes.themes[theme - 1].sheet, "%s: the theme is installed", context);
 			for (int i = 0; i < 12; i++) ck.random_event(h, &rng, screen, &pressed, context);
@@ -956,7 +960,7 @@ fn void gallery_docking_drag_tabs() @test
 	{
 		GalleryState g;
 		init_gallery(&g, theme);
-		g.category = widget_gallery_demo::CATEGORY_DOCKING;
+		g.category = gallery_state::CATEGORY_DOCKING;
 		Harness* h = new_harness(&g);
 		Checker ck;
 		String context = string::tformat("docking (theme %d)", theme);
@@ -1044,13 +1048,13 @@ fn void gallery_node_graph_interactions() @test
 	{
 		GalleryState g;
 		init_gallery(&g, theme);
-		g.category = widget_gallery_demo::CATEGORY_GRAPH;
+		g.category = gallery_state::CATEGORY_GRAPH;
 		Harness* h = new_harness(&g);
 		Checker ck;
 		String context = string::tformat("node graph (theme %d)", theme);
 		ck.frames_(h, 6, context);  // measure, lay out
 		GraphPage* p = &g.graph_page;
-		for (sz n = 0; n < widget_gallery_demo::GRAPH_NODES; n++)
+		for (sz n = 0; n < graph_page::GRAPH_NODES; n++)
 		{
 			Rect r = p.node_rects[n];
 			assert(r.is_finite() && r.width() > 20 && r.height() > 20, "node %d at %s", n, r);
@@ -1087,7 +1091,7 @@ fn void gallery_node_graph_interactions() @test
 		for (int i = 0; i < 40; i++) ck.random_event(h, &rng, screen, &pressed, context);
 		if (pressed) ck.event(h, event::pointer_button({ 1, 1 }, PRIMARY, false, egui::MODIFIERS_NONE), context);
 		ck.settle(h, context);
-		g.category = widget_gallery_demo::CATEGORY_GRAPH;
+		g.category = gallery_state::CATEGORY_GRAPH;
 		ck.frames_(h, 2, context);
 		@pool()
 		{
@@ -1099,3 +1103,122 @@ fn void gallery_node_graph_interactions() @test
 		h.free();
 	}
 }
+
+<* Click the first node labelled `label` (it must be there). *>
+fn void Checker.click_label(&self, Harness* h, String label, String context, PointerButton button = PRIMARY)
+{
+	Pos2? c = label_center(h, label);
+	assert(@ok(c), "%s: no node labelled '%s'", context, label);
+	self.click_at(h, c!!, button, context);
+}
+
+<*
+ The Menus page: the toolbar's buttons and overflow menu, the command palette (its shortcut, typing, Enter, its
+ button, Escape), the grid menu (from the menu bar and as a context menu), the segmented controls and the radial menu
+ (its button, a click pick, a nested pie, and the right-press-and-hold in its box), under each theme.
+*>
+fn void gallery_menus_page() @test
+{
+	foreach (theme : (int[]){ 0, 1, 2 })
+	{
+		GalleryState g;
+		init_gallery(&g, theme);
+		g.category = gallery_state::CATEGORY_MENUS;
+		Harness* h = new_harness(&g, { 1280, 1600 });  // tall enough to show the whole page
+		Checker ck;
+		String context = string::tformat("menus page (theme %d)", theme);
+		MenusPage* p = &g.menus_page;
+		ck.frames_(h, 6, context);
+
+		// Toolbar: a button, then narrowed so that items overflow into the » menu.
+		ck.click_label(h, "Save", context);
+		assert(p.toolbar_clicks == 1 && p.toolbar_action == "Save", "%s: toolbar Save (%s)", context, p.toolbar_action);
+		p.toolbar_width = 110;
+		ck.frames_(h, 4, context);
+		ck.click_label(h, "More", context);
+		assert(popup::is_any_open(&h.ctx), "%s: the overflow menu opens", context);
+		ck.settle(h, context);
+		p.toolbar_width = 520;
+		ck.frames_(h, 4, context);
+
+		// Command palette: the shortcut opens it, typing filters, Enter runs the best match.
+		Modifiers cmd_shift = modifiers::COMMAND.plus(modifiers::SHIFT);
+		ck.key(h, P, context, cmd_shift);
+		assert(command_palette::is_open(&h.ctx, menus_page::palette_id()), "%s: Ctrl+Shift+P opens the palette", context);
+		ck.event(h, event::text("zoom in"), context);
+		ck.key(h, ENTER, context);
+		assert(p.has_command && p.commands[p.last_command].label == "Zoom In", "%s: Enter ran Zoom In", context);
+		assert(!command_palette::is_open(&h.ctx, menus_page::palette_id()), "%s: running a command closes the palette", context);
+		@pool()
+		{
+			String button = string::tformat("Open command palette (%s)", h.ctx.format_shortcut(keyboard_shortcut::new(cmd_shift, Key.P)));
+			ck.click_label(h, button, context);
+		};
+		assert(command_palette::is_open(&h.ctx, menus_page::palette_id()), "%s: the button opens the palette", context);
+		ck.key(h, ESCAPE, context);
+		assert(!command_palette::is_open(&h.ctx, menus_page::palette_id()), "%s: Escape closes the palette", context);
+		ck.frames_(h, 2, context);
+
+		// Grid menu: from the menu bar, then as a context menu.
+		ck.click_label(h, "Insert", context);
+		ck.frames_(h, 2, context);
+		ck.click_label(h, "Ellipse", context);
+		assert(p.inserts == 1 && p.inserted == "Ellipse", "%s: grid menu item (%s)", context, p.inserted);
+		ck.frames_(h, 2, context);
+		ck.click_label(h, "Right-click me for a grid context menu", context, SECONDARY);
+		ck.frames_(h, 2, context);
+		ck.click_label(h, "Quote", context);
+		assert(p.inserts == 2 && p.inserted == "Quote", "%s: grid context menu item (%s)", context, p.inserted);
+		ck.frames_(h, 2, context);
+
+		// Segmented controls.
+		ck.click_label(h, "Board", context);
+		ck.click_label(h, "Right", context);
+		assert(p.view == 2 && p.align == 2, "%s: segments picked (view %d, align %d)", context, p.view, p.align);
+		ck.frames_(h, 2, context);
+
+		// Radial menu: "Open pie", click an item; then a nested pie.
+		ck.click_label(h, "Open pie", context);
+		assert(radial_menu::is_open(&h.ctx, menus_page::pie_id()), "%s: Open pie opens the radial menu", context);
+		ck.frames_(h, 8, context);  // past the opening animation
+		ck.click_label(h, "Copy", context);
+		ck.frames_(h, 2, context);
+		@pool()
+		{
+			assert(p.picks == 1 && p.pick_text() == "Copy", "%s: pie pick (%s)", context, p.pick_text());
+		};
+		ck.click_label(h, "Open pie", context);
+		ck.frames_(h, 8, context);
+		ck.click_label(h, "Shapes", context);
+		ck.frames_(h, 8, context);
+		ck.click_label(h, "Ellipse", context);
+		ck.frames_(h, 2, context);
+		@pool()
+		{
+			assert(p.picks == 2 && p.pick_text() == "Shapes > Ellipse", "%s: nested pie pick (%s)", context, p.pick_text());
+		};
+		// Hold the right button in the box below "Open pie", move up and release: the top item (Cut).
+		Pos2 open_center;
+		@pool()
+		{
+			open_center = label_center(h, "Open pie")!!;
+		};
+		Pos2 hold = { open_center.x + 300, open_center.y + 90 };
+		ck.event(h, event::pointer_moved(hold), context);
+		ck.event(h, event::pointer_button(hold, SECONDARY, true, egui::MODIFIERS_NONE), context);
+		ck.frames_(h, 2, context);
+		assert(radial_menu::is_open(&h.ctx, menus_page::pie_id()), "%s: holding the right button in the box opens the pie", context);
+		for (int i = 1; i <= 6; i++) ck.event(h, event::pointer_moved(hold - (Vec2){ 0, 12.0f * i }), context);
+		ck.event(h, event::pointer_button(hold - (Vec2){ 0, 72 }, SECONDARY, false, egui::MODIFIERS_NONE), context);
+		ck.frames_(h, 2, context);
+		@pool()
+		{
+			assert(p.picks == 3 && p.pick_text() == "Cut", "%s: hold-and-release pick (%s)", context, p.pick_text());
+		};
+		assert(!radial_menu::is_open(&h.ctx, menus_page::pie_id()), "%s: the pie closes after a pick", context);
+		g.free();
+		h.free();
+	}
+}
+
+fn void gallery_fuzz_menus() @test => fuzz_category(gallery_state::CATEGORY_MENUS, theme: 1);

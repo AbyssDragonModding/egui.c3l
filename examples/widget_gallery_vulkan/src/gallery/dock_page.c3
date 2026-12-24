@@ -3,8 +3,9 @@
  layout (Files | Editor + Preview over Console | Properties) and one floating window (Inspector). Every tab shows
  a few widgets. The dock is themed by the stylesheet's `dock_*` rules.
 *>
-module widget_gallery_demo;
-import egui, emath, ecolor, epaint, egui_dock, egui_dock::dock_state, std::collections::list, std::math @norecurse;
+module widget_gallery::dock_page;
+import egui, emath, ecolor, epaint, egui_dock, egui_dock::dock_state, std::collections::list, std::math @norecurse,
+	widget_gallery::gallery_state;
 
 <* The tabs of the Docking page. *>
 enum DockTab : char
@@ -21,7 +22,7 @@ enum DockTab : char
 const String[*] DOCK_TAB_TITLES = { "Files", "Editor", "Preview", "Console", "Properties", "Inspector" };
 
 <* The files listed by the Files tab. *>
-const String[*] DOCK_FILES = { "main.c3", "demo.c3", "demo_dock.c3", "demo_graph.c3", "midnight.css", "paper.css" };
+const String[*] DOCK_FILES = { "main.c3", "gallery_state.c3", "dock_page.c3", "graph_page.c3", "midnight.css", "paper.css" };
 
 <* The least height of the dock region (it fills the rest of the page). *>
 const float DOCK_MIN_HEIGHT = 240.0f;
@@ -92,7 +93,7 @@ fn void DockViewer.ui(&self, Ui* ui, DockTab* tab) @dynamic
 				ui.label("Mode");
 				ui.horizontal(fn (Ui* ui, void* user) {
 					DockViewer* v = user;
-					foreach (i, name : CHOICE_NAMES) ui.radio_value(&v.prop_choice, Choice::from_ordinal(i), name);
+					foreach (i, name : gallery_state::CHOICE_NAMES) ui.radio_value(&v.prop_choice, Choice::from_ordinal(i), name);
 				}, v);
 				ui.end_row();
 			}, self);

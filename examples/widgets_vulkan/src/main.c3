@@ -7,7 +7,7 @@
    c3c run    (from this folder; needs VULKAN_SDK set)
 *>
 module widgets_vulkan;
-import egui, ecolor, eframe;
+import egui, ecolor, eframe, std::io, eframe::native_options;
 
 <* The choices of the radio buttons and the combo box. *>
 enum Choice : int
@@ -75,11 +75,8 @@ fn void MyEguiApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module widgets_vulkan::my_egui_app;
-import widgets_vulkan, ecolor, eframe;
-
 <* Create the app (Rust: `MyEguiApp::new(cc)`), allocated with `allocator`; eframe owns it from here. *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, {
 		.allocator = allocator,
@@ -89,9 +86,6 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
 	app.name.init(allocator);
 	return app;
 }
-
-module widgets_vulkan;
-import std::io, eframe, eframe::native_options;
 
 fn int main() @winmain
 {
@@ -103,7 +97,7 @@ fn int main() @winmain
 	native_options.renderer = VULKAN;
 	native_options.renderer_fallback = false;   // Vulkan only
 	if (catch err = eframe::run_native("Widgets (Vulkan)", native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

@@ -11,7 +11,7 @@
    c3c run    (from this folder; needs VULKAN_SDK set)
 *>
 module styling_vulkan;
-import egui, ecolor, eframe, std::io;
+import egui, ecolor, eframe, std::io, std::io::file, std::os::env, eframe::native_options;
 
 <* Rules added to every theme: the demo's own classes. *>
 const String DEMO_RULES = `
@@ -145,11 +145,8 @@ fn void StylingApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module styling_vulkan::styling_app;
-import styling_vulkan, egui, ecolor, eframe, std::io, std::io::file, std::os::env;
-
 <* Create the app with the built-in themes (plus `theme.css`, if there is one), allocated with `allocator`. *>
-fn StylingApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn StylingApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	StylingApp* app = alloc::new(allocator, StylingApp, { .allocator = allocator, .value = 64.0f, .toggled = true });
 	app.name.init(allocator);
@@ -163,7 +160,7 @@ fn StylingApp* new(Allocator allocator, eframe::CreationContext* cc)
 	for (sz i = 0; i < app.themes.len(); i++)
 	{
 		StyleParseError err;
-		if (catch app.themes.get(i).add_rules(styling_vulkan::DEMO_RULES, &err)) io::eprintfn("demo rules: %s", err);
+		if (catch app.themes.get(i).add_rules(DEMO_RULES, &err)) io::eprintfn("demo rules: %s", err);
 	}
 	// Aurora, or the theme named by the environment variable STYLING_THEME.
 	sz first = 2;
@@ -171,9 +168,6 @@ fn StylingApp* new(Allocator allocator, eframe::CreationContext* cc)
 	app.select(cc.egui_ctx, first);
 	return app;
 }
-
-module styling_vulkan;
-import std::io, eframe, eframe::native_options;
 
 fn int main() @winmain
 {
@@ -185,7 +179,7 @@ fn int main() @winmain
 	native_options.renderer = VULKAN;
 	native_options.renderer_fallback = false;   // Vulkan only
 	if (catch err = eframe::run_native("Styling (Vulkan)", native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => styling_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

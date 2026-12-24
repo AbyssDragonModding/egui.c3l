@@ -7,7 +7,7 @@
    c3c run    (from this folder)
 *>
 module counter_vulkan;
-import egui, eframe, emath;
+import egui, eframe, emath, std::io, eframe::native_options;
 
 <* The title drawn in the window's title bar. *>
 const String TITLE = "Counter (Vulkan)";
@@ -107,18 +107,15 @@ fn void MyEguiApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module counter_vulkan::my_egui_app;
-import counter_vulkan, eframe, egui, std::io;
-
 <*
  Create the app (Rust: `MyEguiApp::new(cc)`), allocated with `allocator`; eframe owns it from here.
  Customize egui here with `cc.egui_ctx`; restore app state using `cc.storage`.
 *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, { .allocator = allocator });
 	StyleParseError err;
-	if (try sheet = style_sheet::parse(allocator, counter_vulkan::STYLE, &err))
+	if (try sheet = style_sheet::parse(allocator, STYLE, &err))
 	{
 		app.sheet = sheet;
 		cc.egui_ctx.use_theme(&app.sheet);   // its dark visuals plus the rules above
@@ -129,9 +126,6 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
 	}
 	return app;
 }
-
-module counter_vulkan;
-import std::io, eframe, eframe::native_options;
 
 fn int main() @winmain
 {
@@ -145,7 +139,7 @@ fn int main() @winmain
 	native_options.window_backend = NATIVE;
 	native_options.renderer_fallback = false;   // show this renderer, or fail
 	if (catch err = eframe::run_native("Counter (Vulkan)", native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

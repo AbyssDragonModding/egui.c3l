@@ -15,7 +15,7 @@
    c3c run -- --windows-leave-bounds         (start with the option on)
 *>
 module dock_vulkan;
-import egui, ecolor, epaint, eframe, egui_dock, egui_dock::dock_state;
+import egui, ecolor, epaint, eframe, egui_dock, egui_dock::dock_state, std::io, eframe::native_options;
 
 <* The title drawn in the window's title bar. *>
 const String TITLE = "Dock (Vulkan)";
@@ -179,9 +179,6 @@ fn void MyEguiApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module dock_vulkan::my_egui_app;
-import dock_vulkan, eframe, egui, egui_dock, egui_dock::dock_state, std::io;
-
 <* The first-start layout: Info | Widgets over Notes + Log. *>
 fn DockState{DemoTab} default_layout(Allocator allocator)
 {
@@ -195,13 +192,13 @@ fn DockState{DemoTab} default_layout(Allocator allocator)
  Create the app (Rust: `MyEguiApp::new(cc)`), restoring the saved layout if there is one; `windows_leave_bounds`
  starts with the "Windows can leave the main window" option on.
 *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc, bool windows_leave_bounds = false)
+fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc, bool windows_leave_bounds = false)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, { .allocator = allocator, .viewer.value = 50.0f });
 	app.viewer.windows_leave_bounds = windows_leave_bounds;
 	app.viewer.notes.init(allocator);
 	StyleParseError err;
-	if (try sheet = style_sheet::parse(allocator, dock_vulkan::STYLE, &err))
+	if (try sheet = style_sheet::parse(allocator, STYLE, &err))
 	{
 		app.sheet = sheet;
 		cc.egui_ctx.use_theme(&app.sheet);   // its light visuals plus the rules above
@@ -210,10 +207,10 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc, bool windows
 	{
 		io::eprintfn("STYLE: %s", err);   // keep egui's default look
 	}
-	app.dock_style = dock_vulkan::latte_dock_style(&cc.egui_ctx.style);
+	app.dock_style = latte_dock_style(&cc.egui_ctx.style);
 	if (cc.storage)
 	{
-		if (try text = cc.storage.get_string(dock_vulkan::DOCK_KEY))
+		if (try text = cc.storage.get_string(DOCK_KEY))
 		{
 			if (try dock = dock_state::from_text{DemoTab}(allocator, text))
 			{
@@ -225,9 +222,6 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc, bool windows
 	app.dock = default_layout(allocator);
 	return app;
 }
-
-module dock_vulkan;
-import std::io, eframe, eframe::native_options;
 
 <* `--windows-leave-bounds` on the command line (read by the AppCreator). *>
 bool start_windows_leave_bounds;
@@ -244,7 +238,7 @@ fn int main(String[] args) @winmain
 	native_options.renderer = VULKAN;
 	native_options.renderer_fallback = false;   // Vulkan only
 	if (catch err = eframe::run_native(TITLE, native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc, dock_vulkan::start_windows_leave_bounds)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc, start_windows_leave_bounds)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

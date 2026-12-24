@@ -14,7 +14,7 @@
    c3c run -- --cef      (CEF)
 *>
 module webview_vulkan;
-import std::io, egui, eframe, egui_webview;
+import std::io, std::os::env, egui, eframe, eframe::native_options, egui_webview;
 
 <* The title drawn in the window's title bar. *>
 const String TITLE = "WebView (Vulkan)";
@@ -105,23 +105,17 @@ fn void MyEguiApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module webview_vulkan::my_egui_app;
-import webview_vulkan, eframe, egui_webview;
-
 <* Create the app (Rust: `MyEguiApp::new(cc)`): the page registry lives in the app, which stays where it is. *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, { .allocator = allocator });
 	app.views = web_views::new(allocator, cc.egui_ctx, cc.embedded_views());
 	app.url_text.init(allocator);
 	app.last_event.init(allocator);
-	app.url_text.append(webview_vulkan::HOME);
-	app.go(webview_vulkan::HOME);
+	app.url_text.append(HOME);
+	app.go(HOME);
 	return app;
 }
-
-module webview_vulkan;
-import std::io, std::os::env, eframe, eframe::native_options, egui_webview;
 
 fn int main() @winmain
 {
@@ -146,7 +140,7 @@ fn int main() @winmain
 	native_options.renderer = VULKAN;
 	native_options.renderer_fallback = false;   // Vulkan only
 	if (catch err = eframe::run_native(TITLE, native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

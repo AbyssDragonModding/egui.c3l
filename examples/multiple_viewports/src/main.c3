@@ -123,19 +123,13 @@ fn void MyApp.ui(&self, Ui* ui, eframe::Frame* frame) @dynamic
 	}
 }
 
-module multiple_viewports::my_app;
-import multiple_viewports, eframe;
-
 <* Create the app from its starting state `start`, allocated with `allocator`; eframe owns it from here and its `on_exit` frees it. *>
-fn MyApp* new(Allocator allocator, eframe::CreationContext* cc, MyApp* start)
+fn MyApp* new_app(Allocator allocator, eframe::CreationContext* cc, MyApp* start)
 {
 	MyApp* app = alloc::new(allocator, MyApp, *start);
 	app.allocator = allocator;
 	return app;
 }
-
-module multiple_viewports;
-import std::io, eframe, eframe::native_options, egui;
 
 <* Parse the command line, then open the root window and run the app until it is closed (Rust: `main`). *>
 fn int main(String[] args) @winmain
@@ -181,7 +175,7 @@ fn int main(String[] args) @winmain
 		}
 	}
 	if (catch err = eframe::run_native("Multiple viewports", options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_app::new(mem, cc, user), &start))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc, user), &start))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

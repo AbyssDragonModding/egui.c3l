@@ -8,7 +8,7 @@
  copy if there is none yet) and records the error, with its line and column, for the UI. The selected theme's file
  is watched (its modification time, every half second) and reloaded when it changes.
 *>
-module widget_gallery_demo;
+module widget_gallery::themes;
 import egui, std::io, std::io::file, std::time, std::collections::list;
 
 <* The number of themes (besides "None", egui's own look). *>
@@ -21,10 +21,10 @@ const String[THEME_COUNT] THEME_NAMES = { "Midnight", "Paper" };
 const String[THEME_COUNT] THEME_FILES = { "midnight.css", "paper.css" };
 
 <* The Midnight theme as it was at compile time (`themes/midnight.css`), used when the file can't be found. *>
-const String MIDNIGHT_EMBEDDED = (String)$embed("../themes/midnight.css");
+const String MIDNIGHT_EMBEDDED = (String)$embed("../../themes/midnight.css");
 
 <* The Paper theme as it was at compile time (`themes/paper.css`), used when the file can't be found. *>
-const String PAPER_EMBEDDED = (String)$embed("../themes/paper.css");
+const String PAPER_EMBEDDED = (String)$embed("../../themes/paper.css");
 
 <* The embedded copy of each theme. *>
 const String[THEME_COUNT] THEME_EMBEDDED = { MIDNIGHT_EMBEDDED, PAPER_EMBEDDED };

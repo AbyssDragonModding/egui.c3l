@@ -11,7 +11,7 @@
 
  Every row of controls is a wrapping Flex, so that the page shrinks with the window down to its widest control.
 *>
-module widget_gallery_demo;
+module widget_gallery::flex_grid_page;
 import egui, emath, ecolor, epaint, std::math @norecurse;
 
 <* The labels of the playground's items: different widths, so that the alignment shows. *>

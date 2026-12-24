@@ -10,7 +10,7 @@
    c3c run    (from this folder; needs VULKAN_SDK set)
 *>
 module graph_vulkan;
-import egui, emath, epaint, eframe, egui_graph, std::collections::list, std::io;
+import egui, emath, epaint, eframe, egui_graph, std::collections::list, std::io, eframe::native_options;
 
 <* The title drawn in the window's title bar. *>
 const String TITLE = "egui_graph demo (Vulkan)";
@@ -519,11 +519,8 @@ fn void MyEguiApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module graph_vulkan::my_egui_app;
-import graph_vulkan, eframe, egui, egui_graph, std::io;
-
 <* Create the app with the demo graph (Rust demo: `App::new` and `new_graph`). *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, {
 		.allocator = allocator,
@@ -553,7 +550,7 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
 	DemoEdge[6] edges = { { 0, 0, 2, 0, false }, { 0, 1, 3, 1, false }, { 1, 0, 3, 2, false }, { 2, 0, 3, 0, false }, { 3, 0, 4, 0, false }, { 3, 0, 5, 0, false } };
 	foreach (e : edges) app.edges.push(e);
 	StyleParseError err;
-	if (try sheet = style_sheet::parse(allocator, graph_vulkan::STYLE, &err))
+	if (try sheet = style_sheet::parse(allocator, STYLE, &err))
 	{
 		app.sheet = sheet;
 		cc.egui_ctx.use_theme(&app.sheet);   // its dark visuals plus the rules above
@@ -564,9 +561,6 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
 	}
 	return app;
 }
-
-module graph_vulkan;
-import std::io, eframe, eframe::native_options;
 
 fn int main() @winmain
 {
@@ -579,7 +573,7 @@ fn int main() @winmain
 	native_options.renderer = VULKAN;
 	native_options.renderer_fallback = false;   // Vulkan only
 	if (catch err = eframe::run_native(TITLE, native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;

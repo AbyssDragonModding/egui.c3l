@@ -21,6 +21,10 @@ the existing code and update this file.
   context argument.
 * **One module per crate.** Each Rust crate is its own C3 module (`emath`, `ecolor`, `epaint`, `egui`, `egui_extras`,
   `egui_plot`, `eframe`, `egui_winit`, `egui_vulkan`, `egui_glow`, `egui_wgpu`, …). Sub-modules group constructors.
+* **Examples are one file, one module.** Each example under `examples/` (and the README example) is a single
+  `src/main.c3` with exactly one `module` declaration and no sub-modules; its constructors are plain functions in
+  that module (`fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)` for Rust's
+  `MyEguiApp::new(cc)`). Only `widget_gallery_vulkan` is split, one file per module, because it is so large.
 * **Stay close to the Rust API.** Keep Rust names, argument order and semantics; deviate only where C3 forces it, and
   document the deviation.
 * **Port the docs.** Where Rust has `///` / `//!` doc comments, the C3 item gets a `<* ... *>` doc comment carrying

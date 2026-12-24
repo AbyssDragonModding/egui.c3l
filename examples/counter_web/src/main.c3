@@ -9,7 +9,7 @@
    then serve dist/ with any static file server and open it.
 *>
 module counter_web;
-import egui, eframe, emath;
+import egui, eframe, emath, std::io, eframe::web_options, eframe::web::web_logger, eframe::web_runner;
 
 <* The title drawn in the window's title bar. *>
 const String TITLE = "Counter";
@@ -108,18 +108,15 @@ fn void MyEguiApp.on_exit(&self, Context* ctx) @dynamic
 	alloc::free(self.allocator, self);
 }
 
-module counter_web::my_egui_app;
-import counter_web, eframe, egui, std::io;
-
 <*
  Create the app (Rust: `MyEguiApp::new(cc)`), allocated with `allocator`; eframe owns it from here.
  Customize egui here with `cc.egui_ctx`; restore app state using `cc.storage`.
 *>
-fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	MyEguiApp* app = alloc::new(allocator, MyEguiApp, { .allocator = allocator });
 	StyleParseError err;
-	if (try sheet = style_sheet::parse(allocator, counter_web::STYLE, &err))
+	if (try sheet = style_sheet::parse(allocator, STYLE, &err))
 	{
 		app.sheet = sheet;
 		cc.egui_ctx.use_theme(&app.sheet);   // its dark visuals plus the rules above
@@ -130,9 +127,6 @@ fn MyEguiApp* new(Allocator allocator, eframe::CreationContext* cc)
 	}
 	return app;
 }
-
-module counter_web;
-import std::io, eframe, eframe::web_options, eframe::web::web_logger, eframe::web_runner;
 
 <* Your handle to the web app from JavaScript (Rust: the docs' `#[wasm_bindgen] WebHandle`). *>
 struct WebHandle
@@ -151,7 +145,7 @@ fn WebHandle new_web_handle()
 fn void? WebHandle.start(&self, String canvas_id)
 {
 	return self.runner.start(canvas_id, web_options::default_(),
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => my_egui_app::new(mem, cc));
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc));
 }
 
 <* Shut down eframe and clean up resources (Rust: `WebHandle::destroy`). *>

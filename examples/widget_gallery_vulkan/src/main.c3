@@ -1,18 +1,20 @@
 <*
  widget_gallery_vulkan: every widget and container of the egui port in one eframe app, to look for bugs, in eframe's
  egui-drawn window frame, rendered with Vulkan (egui_vulkan) on the native window (egui_win32 / egui_x11 /
- egui_cocoa). The UI and its state are in demo.c3 (module `widget_gallery_demo`); this file only hosts them.
+ egui_cocoa). The UI and its state are in src/gallery/ (one module per file: `widget_gallery::gallery_state` and a
+ module per page); this file (module `widget_gallery`) only hosts them.
 
    c3c run    (from this folder; needs VULKAN_SDK set)
- EGUI_GALLERY_CATEGORY=<0..17> starts on that page, EGUI_GALLERY_ALL_WINDOWS=1 with every window open, and
+ EGUI_GALLERY_CATEGORY=<0..18> starts on that page (18: Menus), EGUI_GALLERY_ALL_WINDOWS=1 with every window open, and
  EGUI_GALLERY_THEME=<0|1|2> with no theme (egui's own look), Midnight or Paper (the default is Midnight).
 
  The themes are read at run time from `themes/midnight.css` and `themes/paper.css`, looked for next to the exe,
  then in the project folder (the exe's folder's parent: the exe is in build/), then in the working directory; a
  copy embedded at compile time is used when no file is found. Edit a file while the app runs to see it reload.
 *>
-module widget_gallery_vulkan;
-import egui, eframe, widget_gallery_demo;
+module widget_gallery;
+import egui, eframe, widget_gallery::gallery_state, widget_gallery::themes;
+import std::os::env, std::math @norecurse, std::io, std::io::os, std::io::path, eframe::native_options;
 
 <* The title drawn in the window's title bar. *>
 const String TITLE = "egui widget gallery (Vulkan)";
@@ -49,9 +51,6 @@ fn void GalleryApp.on_exit(&self, Context* ctx) @dynamic
 	self.gallery.free();
 	alloc::free(self.allocator, self);
 }
-
-module widget_gallery_vulkan::gallery_app;
-import widget_gallery_vulkan, widget_gallery_demo, eframe, std::os::env, std::math @norecurse, std::io, std::io::os, std::io::path;
 
 <* Win32 `GetModuleFileNameW`: the path of the executable when `hmodule` is null. *>
 extern fn uint get_module_file_name_w(void* hmodule, Char16* filename, uint size) @cname("GetModuleFileNameW") @feat(WIN32);
@@ -92,13 +91,13 @@ fn void add_theme_dirs(GalleryThemes* themes)
 }
 
 <* Create the app (Rust: `GalleryApp::new(cc)`), allocated with `allocator`; eframe owns it from here. *>
-fn GalleryApp* new(Allocator allocator, eframe::CreationContext* cc)
+fn GalleryApp* new_app(Allocator allocator, eframe::CreationContext* cc)
 {
 	GalleryApp* app = alloc::new(allocator, GalleryApp, { .allocator = allocator });
 	app.gallery.init(allocator);
 	add_theme_dirs(&app.gallery.themes);
 	app.gallery.themes.selected = 1;   // Midnight
-	// For screenshots: EGUI_GALLERY_CATEGORY=<0..17> opens that page, EGUI_GALLERY_ALL_WINDOWS=1 shows every window,
+	// For screenshots: EGUI_GALLERY_CATEGORY=<0..18> opens that page, EGUI_GALLERY_ALL_WINDOWS=1 shows every window,
 	// EGUI_GALLERY_THEME=<0..2> picks the theme (0: egui's own look).
 	@pool()
 	{
@@ -110,19 +109,16 @@ fn GalleryApp* new(Allocator allocator, eframe::CreationContext* cc)
 		if (app.screenshot_mode) cc.egui_ctx.memory().data.clear();
 		if (try cat = env::get_var(tmem, "EGUI_GALLERY_CATEGORY"))
 		{
-			if (try n = cat.to_int()) app.gallery.category = math::clamp(n, 0, widget_gallery_demo::CATEGORY_COUNT - 1);
+			if (try n = cat.to_int()) app.gallery.category = math::clamp(n, 0, gallery_state::CATEGORY_COUNT - 1);
 		}
 		if (try all = env::get_var(tmem, "EGUI_GALLERY_ALL_WINDOWS")) app.gallery.show_all_windows = all == "1";
 		if (try theme = env::get_var(tmem, "EGUI_GALLERY_THEME"))
 		{
-			if (try n = theme.to_int()) app.gallery.themes.selected = math::clamp(n, 0, widget_gallery_demo::THEME_COUNT);
+			if (try n = theme.to_int()) app.gallery.themes.selected = math::clamp(n, 0, themes::THEME_COUNT);
 		}
 	};
 	return app;
 }
-
-module widget_gallery_vulkan;
-import std::io, std::io::path, std::os::env, eframe, eframe::native_options;
 
 fn int main() @winmain
 {
@@ -152,7 +148,7 @@ fn int main() @winmain
 		}
 	};
 	if (catch err = eframe::run_native(TITLE, native_options,
-		fn eframe::App?(eframe::CreationContext* cc, void* user) => gallery_app::new(mem, cc)))
+		fn eframe::App?(eframe::CreationContext* cc, void* user) => new_app(mem, cc)))
 	{
 		io::eprintfn("Could not run the app: %s", err);
 		return 1;
