@@ -51,7 +51,7 @@ fn int main()
 ```
 
 On the web the same app runs from a `WebHandle` holding an `eframe::WebRunner`, as in the docs' web usage: see
-`examples/counter_web`.
+`examples/counter_web`. `examples/widget_gallery_web` runs the whole widget gallery in the browser the same way.
 
 ## Modules
 
@@ -510,6 +510,7 @@ c3c vendor-fetch vulkan glfw opengl sdl3 webgpu
 | `examples/counter_web` | counter app | WebGPU, WebGL2 fallback | browser canvas | none |
 | `examples/widgets_vulkan` | the common egui widgets (label, text edit, button, checkbox, radio, combo box, slider, drag value, progress bar, color picker, collapsing header, hyperlink) | Vulkan | native (Win32 / X11 / Cocoa) | vulkan |
 | `examples/widget_gallery_vulkan` | a gallery of every ported widget and container, by category (basic, text, values, selection, colour, images, layout, containers, menus and popups, tooltips, plots, tables and egui_extras, theme, painting, misc, docking with egui_dock, a node graph with egui_graph, Flex & Grid layouts, and a "Menus" page with the toolbar, command palette, grid menu, segmented controls and radial menu), with every `Window` variant at once; two complete themes (Midnight and Paper, `themes/*.css`) styling every widget kind, read at run time from `themes/` next to the exe, in the project folder or in the working directory (else an embedded copy), with a picker, "Reload from file", a file watch and parse errors shown with line and column (`EGUI_GALLERY_THEME=0/1/2` picks one at start, `EGUI_GALLERY_CATEGORY=0..18` the page); its `src/gallery/` (one module per file: the state, each page and the themes; `src/main.c3` hosts it in eframe) is also driven by the gallery stress test | Vulkan | native (Win32 / X11 / Cocoa) | vulkan |
+| `examples/widget_gallery_web` | the same widget gallery in a web browser: its project compiles `../widget_gallery_vulkan/src/gallery/**` (the pages are shared, not copied) behind its own `src/main.c3` web host (the docs' `WebHandle`); the themes are the embedded copies, so there is no reload or file watch | WebGPU, WebGL2 fallback | browser canvas | none |
 | `examples/styling_vulkan` | the styling framework: built-in themes switched from the title bar, classed buttons, a gradient card with shadows, hover and press transitions, focus rings | Vulkan | native (Win32 / X11 / Cocoa) | vulkan |
 | `examples/dock_vulkan` | egui_dock: tabs you drag to split, group or float, with the layout saved on exit and restored on start | Vulkan | native (Win32 / X11 / Cocoa) | vulkan |
 | `examples/graph_vulkan` | egui_graph: the crate's demo, nodes with widgets you drag and wire, select and delete, with a panel for layout, flow, edge shape, snapping and alignment | Vulkan | native (Win32 / X11 / Cocoa) | vulkan |
@@ -527,12 +528,12 @@ c3c run
 c3c run -- --immediate --deferred --frames 300   # open both child windows, close after 300 root frames
 c3c run -- --renderer glow --backend glfw        # vulkan | wgpu | glow, native | glfw | sdl3 (glow: glfw or sdl3)
 
-cd ../counter_web
+cd ../counter_web                # or widget_gallery_web
 ./build.ps1                      # c3c build + dist/ (build.sh on Linux / macOS)
 python -m http.server 8765 --bind 127.0.0.1 --directory dist
 ```
 
-For the web example open <http://127.0.0.1:8765/>, or <http://127.0.0.1:8765/?webgl> to force WebGL2. Its build
+For a web example open <http://127.0.0.1:8765/>, or <http://127.0.0.1:8765/?webgl> to force WebGL2. Its build
 script copies the library's browser runtime (`egui.c3l/web/egui.js` and `index.html`) into `dist/` next to `app.wasm`.
 
 ### Counter examples, one per renderer and window API

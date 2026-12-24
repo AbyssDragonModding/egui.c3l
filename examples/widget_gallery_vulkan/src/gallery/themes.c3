@@ -244,7 +244,7 @@ fn void GalleryThemes.poll(&self, Context* ctx)
 	if (m != t.mtime) (void)self.load(i);
 }
 
-<* The theme picker: None / the themes, where the selected one came from, "Reload from file" and its errors. *>
+<* The theme picker: None / the themes, where the selected one came from, "Reload from file" (when there are theme folders) and its errors. *>
 fn void GalleryThemes.ui(&self, Ui* ui)
 {
 	ui.label("Theme:");
@@ -272,7 +272,8 @@ fn void GalleryThemes.ui(&self, Ui* ui)
 				.on_hover_text("The copy embedded at compile time: no themes/ file was found");
 		}
 	};
-	ui.horizontal_wrapped(fn (Ui* ui, void* user) {
+	// Without theme folders (the web gallery) there are only the embedded copies: nothing to reload or watch.
+	if (self.dirs.len()) ui.horizontal_wrapped(fn (Ui* ui, void* user) {
 		GalleryThemes* s = user;
 		if (ui.button("Reload from file").on_hover_text("Read the .css file again (edit it and see the changes)").clicked())
 		{

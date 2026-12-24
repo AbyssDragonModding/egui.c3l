@@ -24,7 +24,9 @@ the existing code and update this file.
 * **Examples are one file, one module.** Each example under `examples/` (and the README example) is a single
   `src/main.c3` with exactly one `module` declaration and no sub-modules; its constructors are plain functions in
   that module (`fn MyEguiApp* new_app(Allocator allocator, eframe::CreationContext* cc)` for Rust's
-  `MyEguiApp::new(cc)`). Only `widget_gallery_vulkan` is split, one file per module, because it is so large.
+  `MyEguiApp::new(cc)`). Only `widget_gallery_vulkan` is split, one file per module, because it is so large;
+  `widget_gallery_web` shares those page files (its project compiles `../widget_gallery_vulkan/src/gallery/**`)
+  behind its own one-module web host, instead of keeping a second copy.
 * **Stay close to the Rust API.** Keep Rust names, argument order and semantics; deviate only where C3 forces it, and
   document the deviation.
 * **Port the docs.** Where Rust has `///` / `//!` doc comments, the C3 item gets a `<* ... *>` doc comment carrying
