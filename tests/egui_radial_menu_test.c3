@@ -1,5 +1,5 @@
 module egui_radial_menu_test;
-import egui, emath, epaint, std::math @norecurse;
+import egui, emath, epaint, ecolor, std::math @norecurse;
 
 // RadialMenu (a C3 extension, not in egui): opening, picking by angle, the dead zone, hold / click modes,
 // cancelling, disabled items, fitting on screen, nested pies, arrow keys and AccessKit.
@@ -544,5 +544,142 @@ fn void radial_menu_paints_and_blocks_ui_below() @test
 		h.click(&t, CENTER + (Vec2){ -150, 20 });
 		assert(t.widget_clicks == 1, "widget clicks %d", t.widget_clicks);
 		assert(t.picks == 1 && t.last_path[0] == 3, "picks %d", t.picks);  // left: item 3 ("Undo")
+	};
+}
+
+<* Open the menu and let the open animation finish, so the ring is at full size. *>
+fn FullOutput open_fully(Harness* h, MenuTest* t)
+{
+	open_click_menu(h, t);
+	FullOutput out;
+	for (int f = 0; f < 30; f++) out = h.frame(t);
+	return out;
+}
+
+<*
+ The ring band covers exactly `inner_radius` to `radius`: circle strokes are painted outside their radius (as in
+ egui), so the band is a stroke of the inner circle, and its triangles stay within the ring.
+*>
+fn void radial_menu_ring_band_within_radii() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[4] items = four_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		h.frame(&t);
+		FullOutput out = open_fully(&h, &t);
+		float r_in = 28.0f;
+		float r_out = 110.0f;
+
+		ClippedShape* band = null;
+		foreach (&cs : out.shapes.array_view())
+		{
+			if (cs.shape.kind == CIRCLE && math::abs(cs.shape.circle.stroke.width - (r_out - r_in)) < 0.01f) band = cs;
+		}
+		assert(band != null, "the band is one wide circle stroke");
+		assert(math::abs(band.shape.circle.radius - r_in) < 0.01f, "stroke of the inner circle, radius %f", band.shape.circle.radius);
+
+		ClippedShape[1] one = { *band };
+		ClippedPrimitiveList prims = h.ctx.tessellate(&one, out.pixels_per_point);
+		float lo = 1e9f;
+		float hi = 0;
+		foreach (&p : prims)
+		{
+			if (p.primitive.kind != MESH) continue;
+			foreach (v : p.primitive.mesh.vertices.array_view())
+			{
+				float r = (v.pos - CENTER).length();
+				lo = math::min(lo, r);
+				hi = math::max(hi, r);
+			}
+		}
+		// Allow for the feathering (about a pixel) on both edges.
+		assert(lo > r_in - 1.5f && lo < r_in + 0.5f, "band starts at the inner radius: %f", lo);
+		assert(hi < r_out + 1.5f && hi > r_out - 0.5f, "band ends at the outer radius: %f", hi);
+	};
+}
+
+<* An item with an image paints the texture above its label, scaled with the open animation, dimmed when disabled. *>
+fn void radial_menu_image_items() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		TextureId tex = texture_id::user(7);
+		RadialMenuItem[3] items = {
+			radial_menu_item::new("Sword").image(tex, { 32, 24 }),
+			radial_menu_item::new("Shield").image(tex, { 32, 24 }).enabled(false),
+			radial_menu_item::new("Bow").icon("B"),
+		};
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		h.frame(&t);
+
+		// While opening, the image is smaller than its full size.
+		open_click_menu(&h, &t);
+		FullOutput first = h.frame(&t);
+		int found = 0;
+		foreach (&cs : first.shapes.array_view())
+		{
+			if (cs.shape.kind != MESH || !cs.shape.mesh.texture_id.eq(tex)) continue;
+			Rect r = cs.shape.mesh.calc_bounds();
+			assert(r.width() < 32.0f && r.width() > 0.0f, "scaled while opening: %f", r.width());
+			found++;
+		}
+		assert(found == 2, "both image items paint their image: %d", found);
+
+		FullOutput out;
+		for (int f = 0; f < 30; f++) out = h.frame(&t);
+		Rect[2] rects;
+		Color32[2] tints;
+		found = 0;
+		foreach (&cs : out.shapes.array_view())
+		{
+			if (cs.shape.kind != MESH || !cs.shape.mesh.texture_id.eq(tex)) continue;
+			assert(found < 2);
+			rects[found] = cs.shape.mesh.calc_bounds();
+			tints[found] = cs.shape.mesh.vertices[0].color;
+			found++;
+		}
+		assert(found == 2, "two images: %d", found);
+		for (int k = 0; k < 2; k++)
+		{
+			assert(math::abs(rects[k].width() - 32.0f) < 0.01f && math::abs(rects[k].height() - 24.0f) < 0.01f,
+			       "full size once open: %s", rects[k].size());
+			Pos2 label_pos = at_item((usz)k, 3, 0.5f * (28.0f + 110.0f));
+			assert(math::abs(rects[k].center().x - label_pos.x) < 0.01f, "centred on the wedge's mid-angle");
+			assert(rects[k].center().y < label_pos.y, "above the label");
+		}
+		assert(tints[0].same_as(color32::WHITE), "an enabled item's image is untinted");
+		assert(tints[1].a < 255, "a disabled item's image is dimmed");
+	};
+}
+
+<* The rim round the ring is a thin circle of `RADIAL_MENU_RIM_WIDTH`, whatever the theme's border width. *>
+fn void radial_menu_rim_is_thin() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		h.ctx.all_styles_mut(fn (Style* style, void* user) { style.visuals.window_stroke = stroke::new(6.0f, color32::RED); });
+		RadialMenuItem[4] items = four_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")), .items = &items };
+		h.frame(&t);
+		FullOutput out = open_fully(&h, &t);
+		bool found = false;
+		foreach (&cs : out.shapes.array_view())
+		{
+			if (cs.shape.kind != CIRCLE || math::abs(cs.shape.circle.radius - 110.0f) > 0.01f) continue;
+			assert(cs.shape.circle.stroke.width == egui::RADIAL_MENU_RIM_WIDTH, "rim width %f", cs.shape.circle.stroke.width);
+			assert(cs.shape.circle.stroke.color.same_as(color32::RED), "in the border colour");
+			found = true;
+		}
+		assert(found, "the rim is painted");
 	};
 }
