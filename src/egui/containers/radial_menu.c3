@@ -12,7 +12,7 @@
           Delete
  ```
 
- Item 0 is at the top; the others follow clockwise. The pointer's angle from the centre picks the item; inside the
+ Item 0 is at the top (or at `RadialMenu.start_angle`); the others follow clockwise. The pointer's angle from the centre picks the item; inside the
  inner radius (the dead zone) nothing is picked. The menu covers the screen on a foreground layer while it is open,
  so the rest of the UI gets no input, and the centre is moved inwards so that the whole (root) ring stays on screen.
 
@@ -210,6 +210,8 @@ struct RadialMenu
 	float inner_radius_;
 	<* The outer radius of the ring. *>
 	float radius_;
+	<* The mid-angle (radians, clockwise on screen) of the root ring's item 0. *>
+	float start_angle_;
 	<* The width of the outer rings that sections open. *>
 	float sub_ring_width_;
 	<* Distance kept from the screen edges. *>
@@ -236,6 +238,13 @@ struct RadialMenu
 fn RadialMenu RadialMenu.inner_radius(self, float r) { self.inner_radius_ = r; return self; }
 <* The outer radius of the ring of items. Default: 110. C3 extension (not in egui). *>
 fn RadialMenu RadialMenu.radius(self, float r) { self.radius_ = r; return self; }
+<*
+ Rotate the root ring: the mid-angle (radians, screen coordinates: y down, so increasing angles go clockwise) of
+ item 0, the others following clockwise. Default: `radial_menu::START_ANGLE` (-π/2, straight up). With 2 items,
+ `start_angle(math::PI)` puts item 0 on the left and item 1 on the right. Drawing, the pointer, the arrow keys and
+ `item_at` all use it; the outer rings of sections follow, centred on their section. C3 extension (not in egui).
+*>
+fn RadialMenu RadialMenu.start_angle(self, float radians) { self.start_angle_ = radians; return self; }
 <* The width of each outer ring that a section opens (`RADIAL_MENU_RING_GAP` outside its parent ring). Default: 76. C3 extension (not in egui). *>
 fn RadialMenu RadialMenu.sub_ring_width(self, float w) { self.sub_ring_width_ = w; return self; }
 <* The distance kept between the ring and the screen edges when the centre is moved inwards. Default: 4. C3 extension (not in egui). *>
@@ -293,7 +302,7 @@ fn Pos2 RadialMenu.fitted_center(&self, Context* ctx, Pos2 pos) => radial_menu::
 fn usz RadialMenu.layout_rings(&self, RadialMenuItem[] items, usz[] path, RadialMenuRing[RADIAL_MENU_MAX_DEPTH + 1]* out)
 {
 	float tau = (float)math::PI * 2.0f;
-	(*out)[0] = { items, radial_menu::START_ANGLE, items.len ? tau / (float)items.len : tau, self.inner_radius_, self.radius_ };
+	(*out)[0] = { items, self.start_angle_, items.len ? tau / (float)items.len : tau, self.inner_radius_, self.radius_ };
 	usz k = 0;
 	while (k < path.len && k < RADIAL_MENU_MAX_DEPTH)
 	{
@@ -321,6 +330,14 @@ fn RadialMenuRing? RadialMenu.ring(&self, RadialMenuItem[] items, usz[] path)
 	if (self.layout_rings(items, path, &rings) < path.len) return NOT_FOUND~;
 	return rings[path.len];
 }
+
+<*
+ The root item of `n` in the direction `offset` from the centre, with this menu's start angle and dead zone (as
+ `radial_menu::item_at(offset, n, inner_radius_, start_angle_)`): e.g. to map a controller stick to a wedge.
+ C3 extension (not in egui).
+ @return? NOT_FOUND
+*>
+fn usz? RadialMenu.item_at(&self, Vec2 offset, usz n) => radial_menu::item_at(offset, n, self.inner_radius_, self.start_angle_);
 
 <* What a `RadialMenu` did this frame. C3 extension (not in egui). *>
 struct RadialMenuResponse
@@ -894,7 +911,7 @@ fn void radial_arc(Ui* ui, Pos2 c, float mid, float width, float a0, float a1, C
 module egui::radial_menu;
 import egui, emath, std::math @norecurse;
 
-<* The angle (radians, screen coordinates: y down, so increasing angles go clockwise) of item 0: straight up. *>
+<* The default angle (radians, screen coordinates: y down, so increasing angles go clockwise) of item 0: straight up (see `RadialMenu.start_angle`). *>
 const float START_ANGLE = -(float)math::PI / 2.0f;
 
 <*
@@ -902,7 +919,7 @@ const float START_ANGLE = -(float)math::PI / 2.0f;
  `open_on_secondary_press` or `hold_key`. C3 extension (not in egui).
 *>
 fn RadialMenu new(Id id)
-	=> { .id = id, .inner_radius_ = 28.0f, .radius_ = 110.0f, .sub_ring_width_ = 76.0f, .margin_ = 4.0f, .arrow_keys_ = true,
+	=> { .id = id, .inner_radius_ = 28.0f, .radius_ = 110.0f, .start_angle_ = START_ANGLE, .sub_ring_width_ = 76.0f, .margin_ = 4.0f, .arrow_keys_ = true,
 	     .accessible_name_ = "Radial menu" };
 
 <* The narrowest arc (radians) a slice of an outer ring gets while its items fit in a full circle: 30°. C3 extension (not in egui). *>
@@ -942,8 +959,11 @@ fn RadialMenuItem*? item_at_path(RadialMenuItem[] items, usz[] path)
 <* The id of item `i` of ring `depth` (0: the top-level items; its AccessKit node and style). C3 extension (not in egui). *>
 fn Id item_id(Id menu, usz depth, usz i) => menu.with("__radial_item").with_int(depth).with_int(i);
 
-<* The mid-angle (radians) of item `i` of `n`: item 0 at the top, then clockwise. C3 extension (not in egui). *>
-fn float mid_angle(usz i, usz n) => START_ANGLE + (float)math::PI * 2.0f * (float)i / (float)n;
+<*
+ The mid-angle (radians) of item `i` of `n`: item 0 at `start_angle` (default: the top), then clockwise.
+ C3 extension (not in egui).
+*>
+fn float mid_angle(usz i, usz n, float start_angle = START_ANGLE) => start_angle + (float)math::PI * 2.0f * (float)i / (float)n;
 
 <* `a - b` wrapped into [-π, π). C3 extension (not in egui). *>
 fn float angle_difference(float a, float b)
@@ -955,16 +975,18 @@ fn float angle_difference(float a, float b)
 }
 
 <*
- The item of `n` in the direction `offset` from the centre: each item owns the wedge of `2π / n` around its
- mid-angle. Nothing within `inner_radius` (the dead zone). C3 extension (not in egui).
+ The item of `n` in the direction `offset` from the centre (e.g. a controller stick): each item owns the wedge of
+ `2π / n` around its mid-angle, item 0 centred on `start_angle` (default: the top; pass the menu's
+ `start_angle_` for a rotated menu, or use `RadialMenu.item_at`). Nothing within `inner_radius` (the dead zone).
+ C3 extension (not in egui).
  @return? NOT_FOUND
 *>
-fn usz? item_at(Vec2 offset, usz n, float inner_radius)
+fn usz? item_at(Vec2 offset, usz n, float inner_radius, float start_angle = START_ANGLE)
 {
 	if (n == 0 || offset.length() < inner_radius) return NOT_FOUND~;
 	float tau = (float)math::PI * 2.0f;
 	float step = tau / (float)n;
-	float a = math::atan2(offset.y, offset.x) - START_ANGLE + 0.5f * step;
+	float a = math::atan2(offset.y, offset.x) - start_angle + 0.5f * step;
 	a -= tau * math::floor(a / tau);
 	usz i = (usz)(a / step);
 	return i >= n ? 0 : i;  // a rounding of `a` up to `tau` wraps to item 0

@@ -9,8 +9,12 @@
  The themes (Midnight, the default, and Paper) are the copies embedded at compile time: a web page has no theme
  files to read or watch.
 
-   ./build.ps1 or ./build.sh   (from this folder: c3c build + assemble dist/)
-   then serve dist/ with any static file server and open it.
+   ./serve.ps1 or ./serve.sh   (from this folder: build, serve dist/ on http://127.0.0.1:8765 and open the browser)
+   ./build.ps1 or ./build.sh   (only build: c3c build + assemble dist/; serve dist/ with any static file server)
+
+ The URL's "#fragment" picks the page: `#menus`, `#flex-grid`, `#menus-popups`, ... (a page name from the side panel,
+ case and punctuation ignored) or its number (`#18`). It is followed while the app runs, so links and the browser's
+ back button switch pages too.
 *>
 module widget_gallery;
 import egui, eframe, std::io, eframe::web_options, eframe::web::web_logger, eframe::web_runner;
@@ -24,11 +28,57 @@ struct GalleryApp (eframe::App)
 {
 	Allocator allocator;   // the app was allocated with this; `on_exit` frees it
 	GalleryState gallery;  // everything the widgets edit
+	String last_hash;      // the URL "#fragment" last seen (heap copy, owned)
+}
+
+<* `s` lower-cased, with only its letters and digits (tmem): "Flex & Grid" and "#flex-grid" both give "flexgrid". *>
+fn String page_key(String s)
+{
+	DString out;
+	out.tinit();
+	foreach (c : s)
+	{
+		if (c.is_alnum()) out.append_char(c.to_lower());
+	}
+	return out.str_view();
+}
+
+<*
+ The page named by the URL fragment `hash` ("#menus", "#Flex & Grid", "#18"), an index into `CATEGORY_NAMES`.
+ @return? NOT_FOUND
+*>
+fn int? category_from_hash(String hash)
+{
+	String key = page_key(hash);
+	if (!key.len) return NOT_FOUND~;
+	foreach (i, name : gallery_state::CATEGORY_NAMES)
+	{
+		if (page_key(name) == key) return (int)i;
+	}
+	if (try n = key.to_int())
+	{
+		if (n >= 0 && n < gallery_state::CATEGORY_COUNT) return n;
+	}
+	return NOT_FOUND~;
+}
+
+<* Switch to the page the URL's "#fragment" names, when the fragment changed since the last frame. *>
+fn void GalleryApp.follow_location_hash(&self)
+{
+	@pool()
+	{
+		String hash = eframe::web::location_hash(tmem);
+		if (hash == self.last_hash) return;
+		self.last_hash.free(mem);
+		self.last_hash = hash.copy(mem);
+		if (try c = category_from_hash(hash)) self.gallery.category = c;
+	};
 }
 
 <* Show the gallery inside eframe's egui-drawn window frame (Rust: `App::ui`). *>
 fn void GalleryApp.ui(&self, Ui* ui, eframe::Frame* frame) @dynamic
 {
+	self.follow_location_hash();
 	eframe::custom_frame::new(TITLE).show(ui.ctx, fn (Ui* ui, void* user) {
 		GalleryApp* app = user;
 		app.gallery.ui(ui);
@@ -45,6 +95,7 @@ fn float[<4>] GalleryApp.clear_color(&self, Visuals* visuals) @dynamic => visual
 fn void GalleryApp.on_exit(&self, Context* ctx) @dynamic
 {
 	self.gallery.free();
+	self.last_hash.free(mem);
 	alloc::free(self.allocator, self);
 }
 

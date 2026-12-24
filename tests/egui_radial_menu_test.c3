@@ -1000,3 +1000,160 @@ fn void radial_menu_rim_is_thin() @test
 		assert(found, "the rim is painted");
 	};
 }
+
+// ---------------------------------------------------------------------------
+// Rotation (start_angle)
+
+RadialMenuItem[2] equipment_items = { { .label = "Sword" }, { .label = "Shield" } };
+RadialMenuItem[3] items_items = { { .label = "Potion" }, { .label = "Bomb" }, { .label = "Key" } };
+
+<* A 2-item root split left / right, both sections (as the Longshot overlay uses it). *>
+fn RadialMenuItem[2] left_right_items()
+{
+	return { radial_menu_item::section("Equipment", &equipment_items), radial_menu_item::section("Items", &items_items) };
+}
+
+<* The centre x of the AccessKit node labelled `label` in `out`, or NaN. *>
+fn double node_center_x(FullOutput* out, String label)
+{
+	foreach (&entry : out.platform_output.accesskit_update.nodes)
+	{
+		if ((entry.node.label() ?? "") != label) continue;
+		if (try b = entry.node.bounds()) return 0.5 * (b.x0 + b.x1);
+	}
+	return double::nan;
+}
+
+<* The default start angle keeps item 0 at the top; `start_angle(PI)` with 2 items puts item 0 left, item 1 right. *>
+fn void radial_menu_start_angle_left_right() @test
+{
+	float pi = (float)math::PI;
+	assert(radial_menu::new(id::new("rm")).start_angle_ == radial_menu::START_ANGLE, "the default is straight up");
+	// The caller-facing hit-tests.
+	assert(radial_menu::item_at({ -50, 0 }, 2, 28.0f, pi)!! == 0);
+	assert(radial_menu::item_at({ 50, 0 }, 2, 28.0f, pi)!! == 1);
+	assert(radial_menu::item_at({ -50, -40 }, 2, 28.0f, pi)!! == 0, "the left half");
+	assert(radial_menu::item_at({ 50, 40 }, 2, 28.0f, pi)!! == 1, "the right half");
+	assert(!@ok(radial_menu::item_at({ -10, 0 }, 2, 28.0f, pi)), "the dead zone");
+	assert(radial_menu::item_at({ 0, -50 }, 2, 28.0f)!! == 0, "without the angle: item 0 at the top, as before");
+	assert(math::abs(radial_menu::angle_difference(radial_menu::mid_angle(0, 2, pi), pi)) < 1e-5f);
+	assert(math::abs(radial_menu::angle_difference(radial_menu::mid_angle(1, 2, pi), 0)) < 1e-5f);
+
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		h.ctx.enable_accesskit();
+		RadialMenuItem[2] items = left_right_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")).start_angle(pi), .items = &items };
+		h.move_to(CENTER);
+		h.frame(&t);
+		FullOutput out = open_fully(&h, &t);
+		double eq = node_center_x(&out, "Equipment");
+		double it = node_center_x(&out, "Items");
+		assert(eq < CENTER.x - 20 && it > CENTER.x + 20, "drawn left / right: %f, %f", eq, it);
+		RadialMenuRing root = t.menu.ring(&items, {})!!;
+		assert(math::abs(radial_menu::angle_difference(root.mid_angle(0), pi)) < 1e-5f, "ring 0 starts at the menu's angle");
+
+		// The pointer: left hovers item 0, right item 1.
+		h.move_to(CENTER + (Vec2){ -60, 10 });
+		h.frame(&t);
+		assert(t.r.hovered_depth == 0 && t.r.hovered()!! == 0, "left: item 0");
+		h.move_to(CENTER + (Vec2){ 60, -10 });
+		h.frame(&t);
+		assert(t.r.hovered_depth == 0 && t.r.hovered()!! == 1, "right: item 1");
+	};
+}
+
+<* `RadialMenu.item_at` and `radial_menu::item_at` with the angle agree with the menu's own hit-test, all round. *>
+fn void radial_menu_item_at_matches_rotated_menu() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[5] items;
+		foreach (&it : items) *it = radial_menu_item::new("x");
+		foreach (float start : (float[]){ (float)math::PI, 0.3f, -2.0f })
+		{
+			MenuTest t = { .menu = radial_menu::new(id::new("rm")).start_angle(start), .items = &items };
+			h.move_to(CENTER);
+			open_click_menu(&h, &t);
+			for (int k = 0; k < 24; k++)
+			{
+				float a = (float)k * (float)math::PI * 2.0f / 24.0f + 0.05f;
+				Vec2 off = (Vec2){ math::cos(a), math::sin(a) } * 70.0f;
+				h.move_to(CENTER + off);
+				h.frame(&t);
+				usz menu_hit = t.r.hovered()!!;
+				assert(t.menu.item_at(off, 5)!! == menu_hit, "start %f, angle %f: method", start, a);
+				assert(radial_menu::item_at(off, 5, 28.0f, start)!! == menu_hit, "start %f, angle %f: function", start, a);
+			}
+			assert(!@ok(t.menu.item_at({ 5, 5 }, 5)), "the menu's dead zone");
+			t.menu.close(&h.ctx);
+			h.frame(&t);
+		}
+	};
+}
+
+<* The arrow keys pick by direction on a rotated menu: left is item 0, right item 1. *>
+fn void radial_menu_rotated_arrow_keys() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		RadialMenuItem[2] items = { radial_menu_item::new("Left"), radial_menu_item::new("Right") };
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")).start_angle((float)math::PI), .items = &items };
+		h.move_to(CENTER);
+		open_click_menu(&h, &t);
+		h.key(ARROW_RIGHT, true);
+		h.frame(&t);
+		h.key(ARROW_RIGHT, false);
+		assert(t.r.hovered()!! == 1, "right arrow: item 1");
+		h.key(ARROW_LEFT, true);
+		h.frame(&t);
+		h.key(ARROW_LEFT, false);
+		assert(t.r.hovered()!! == 0, "left arrow: item 0");
+		h.key(ENTER, true);
+		h.frame(&t);
+		assert(t.picks == 1 && t.last_path_len == 1 && t.last_path[0] == 0);
+	};
+}
+
+<* The outer ring of the left section is centred on the left, and its items are picked there. *>
+fn void radial_menu_rotated_nested_ring() @test
+{
+	@pool()
+	{
+		Harness h;
+		h.init();
+		defer h.free();
+		float pi = (float)math::PI;
+		RadialMenuItem[2] items = left_right_items();
+		MenuTest t = { .menu = radial_menu::new(id::new("rm")).start_angle(pi), .items = &items };
+		RadialMenuRing left = t.menu.ring(&items, { 0 })!!;
+		assert(left.items.len == 2);
+		assert(math::abs(radial_menu::angle_difference(0.5f * (left.mid_angle(0) + left.mid_angle(1)), pi)) < 1e-4f,
+		       "Equipment's ring centred on the left");
+		RadialMenuRing right = t.menu.ring(&items, { 1 })!!;
+		assert(math::abs(radial_menu::angle_difference(right.mid_angle(1), 0)) < 1e-4f, "Items' ring centred on the right");
+
+		h.move_to(CENTER);
+		open_click_menu(&h, &t);
+		h.move_to(CENTER + (Vec2){ -60, 0 });
+		h.frame(&t);
+		assert(t.r.depth == 1 && t.r.open_path()[0] == 0, "hovering Equipment opens its ring");
+		Pos2 shield = at_ring_item(&t, { 0 }, 1);
+		assert(shield.x < CENTER.x - 100, "Shield is on the left: %s", shield);
+		h.move_to(shield);
+		h.frame(&t);
+		assert(t.r.hovered_depth == 1 && t.r.hovered()!! == 1);
+		h.click(&t, shield);
+		assert(t.picks == 1 && t.last_path_len == 2 && t.last_path[0] == 0 && t.last_path[1] == 1);
+		assert(radial_menu::item_at_path(&items, t.last_path[:2])!!.label == "Shield");
+	};
+}

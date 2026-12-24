@@ -4,7 +4,8 @@
   // The pages are shared with widget_gallery_vulkan: this project compiles ../widget_gallery_vulkan/src/gallery/**
   // (one module per file: the state, each page and the themes) and hosts them with its own src/main.c3.
   //   ./build.ps1 or ./build.sh  (c3c build, then build/widget_gallery_web.wasm + web/egui.js + web/index.html into dist/)
-  // Serve dist/ with any static file server and open it.
+  //   ./serve.ps1 or ./serve.sh  (build, serve dist/ on http://127.0.0.1:8765 and open the browser; #menus etc. picks the page)
+  // Or serve dist/ with any static file server and open it.
   "langrev": "1",
   "warnings": [ "no-unused" ],
   // egui.c3l is the folder above examples/.
